@@ -31,7 +31,13 @@ DEPLOY_DIR="$HOME/Developer/LujanDev/deployment/ecommerce/ecommerce"
 SSH_USER="root"
 SSH_HOST="64.226.123.91"
 REMOTE_PATH="/var/www/tienda_ecommerce_mean"
-SSH_KEY="$HOME/.ssh/id_rsa_do"
+SSH_KEY="$HOME/.ssh/id_ed25519"
+SSH_OPTIONS=(
+  -i "$SSH_KEY"
+  -o BatchMode=yes
+  -o IdentitiesOnly=yes
+  -o ConnectTimeout=10
+)
 
 divider="========================================================="
 
@@ -68,6 +74,19 @@ if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
 fi
 
 echo -e "${GREEN}✅ Código fuente validado${NC}"
+
+# ================= VALIDACIÓN PREVIA: Conexión SSH =================
+if [ ! -r "$SSH_KEY" ]; then
+  echo -e "${RED}❌ Clave SSH no disponible: $SSH_KEY${NC}"
+  exit 1
+fi
+
+if ! ssh "${SSH_OPTIONS[@]}" "$SSH_USER@$SSH_HOST" true; then
+  echo -e "${RED}❌ No se pudo conectar al servidor remoto${NC}"
+  exit 1
+fi
+
+echo -e "${GREEN}✅ Conexión SSH validada${NC}"
 
 # ================= PASO 2: Compilar Angular =================
 echo -e "\n${CYAN}2️⃣ PASO 2: Compilar proyecto Angular${NC}"
@@ -220,7 +239,7 @@ fi
 
 # ================= PASO 5: Pull automático en servidor remoto =================
 echo -e "\n${CYAN}5️⃣ PASO 5: Actualizar servidor remoto${NC}"
-ssh -i "$SSH_KEY" "$SSH_USER@$SSH_HOST" "
+ssh "${SSH_OPTIONS[@]}" "$SSH_USER@$SSH_HOST" "
   cd '$REMOTE_PATH' || exit 1
   test -z \"\$(git status --porcelain)\" || {
     echo 'ERROR: El repositorio remoto contiene cambios locales'
@@ -243,7 +262,7 @@ fi
 # ================= PASO 5.5: Limpieza y validación de Nginx =================
 echo -e "\n${CYAN}🧹 LIMPIEZA REMOTA Y VALIDACIÓN DE NGINX${NC}"
 
-if ssh -i "$SSH_KEY" "$SSH_USER@$SSH_HOST" "
+if ssh "${SSH_OPTIONS[@]}" "$SSH_USER@$SSH_HOST" "
   cd '$REMOTE_PATH' || exit 1
 
   find . -name '._*' -type f -delete || exit 1
