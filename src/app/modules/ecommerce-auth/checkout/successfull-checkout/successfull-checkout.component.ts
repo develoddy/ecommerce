@@ -671,6 +671,14 @@ export class SuccessfullCheckoutComponent implements OnInit, OnDestroy {
     );
   }
 
+  get commercialOrderReference(): string {
+    const id = Number(this.sale?.id);
+
+    return Number.isSafeInteger(id) && id > 0
+      ? `#${id}`
+      : '';
+  }
+
   navigateToHome() {
     this.subscriptionService.setShowSubscriptionSection(true);
     this._router.navigate(['/', this.country, this.locale, 'shop', 'home']);

@@ -139,12 +139,11 @@
             <!-- Número de pedido simple (sin CTA) -->
             <div class="d-inline-block px-4 py-2 mt-3 mb-4" *ngIf="this.sale" style="background: #f8f9fa; border-radius: 8px; border: 2px solid #dee2e6;">
                 <small class="d-block text-muted" style="font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase;">Número de Pedido</small>
-                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="sale.printfulOrderId">#PF{{ sale.printfulOrderId }}</strong>
-                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="!sale.printfulOrderId">{{ sale.n_transaction }}</strong>
-                <div *ngIf="!isModulePurchase" class="ld-reference-actions">
+                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="commercialOrderReference">{{ commercialOrderReference }}</strong>
+                <div *ngIf="!isModulePurchase && commercialOrderReference" class="ld-reference-actions">
                     <button type="button"
                             class="ld-copy-reference"
-                            (click)="copyOrderReference(sale.printfulOrderId ? '#PF' + sale.printfulOrderId : sale.n_transaction)">
+                            (click)="copyOrderReference(commercialOrderReference)">
                         <svg width="14" height="14"
                              viewBox="0 0 24 24"
                              fill="none" stroke="currentColor"
@@ -563,7 +562,7 @@
                                                 <i class="icon anm anm-hashtag me-2" style="color: #6f42c1;"></i>
                                                 <div>
                                                     <small class="text-muted d-block" style="font-size: 0.75rem;">ID del pedido</small>
-                                                    <strong>{{ sale.printfulOrderId ? '#PF' + sale.printfulOrderId : sale.n_transaction }}</strong>
+                                                    <strong>{{ commercialOrderReference }}</strong>
                                                 </div>
                                             </div>
                                             <div class="mb-2 d-flex align-items-center">
@@ -612,7 +611,7 @@
 
                         <!-- Contactar soporte -->
                         <div class="col-12 col-md-6">
-                            <a [href]="'mailto:soporte@lujandev.com?subject=Consulta sobre pedido ' + (sale?.printfulOrderId ? '#PF' + sale.printfulOrderId : sale?.n_transaction) + '&body=Hola, tengo una consulta sobre mi pedido.'" class="text-decoration-none d-block">
+                            <a [href]="'mailto:soporte@lujandev.com?subject=Consulta sobre pedido ' + commercialOrderReference.replace('#', '%23') + '&body=Hola, tengo una consulta sobre mi pedido.'" class="text-decoration-none d-block">
                                 <button class="btn-dark-ld">
                                     <i class="me-3 icon anm anm-envelope-l" style="font-size: 1.3rem;"></i>
                                     <span style="font-size: 1rem;">¿Necesitas ayuda?</span>
