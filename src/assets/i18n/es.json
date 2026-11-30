@@ -103,7 +103,8 @@
       "no_account": "¿No tienes una cuenta?",
       "signup": "Regístrate",
       "lujandev_likes_you": "Lujandev likes you",
-      "help": "Ayuda"
+      "help": "Ayuda",
+      "track_order_hint": "Sin necesidad de iniciar sesión"
     },
     "wishlist": {
       "title": "Favoritos"
@@ -681,7 +682,10 @@
   },
   "tracking": {
     "recovery": {
-      "description": "Introduce el número de pedido y el email que utilizaste al realizar tu compra.",
+      "description": "Consulta el estado de tu compra sin necesidad de tener una cuenta. Introduce el número de pedido y el email que utilizaste al realizar tu compra.",
+      "account_title": "¿Tienes una cuenta LujanDev?",
+      "account_description": "Consulta tus pedidos desde tu historial de compras.",
+      "account_action": "Ver mis compras",
       "order_placeholder": "Ej. 13",
       "order_hint": "Encontrarás el número en tu email de confirmación.",
       "order_invalid": "Introduce un número de pedido válido.",
