@@ -103,7 +103,8 @@
       "no_account": "Don't have an account?",
       "signup": "Sign up",
       "lujandev_likes_you": "Lujandev likes you",
-      "help": "Help"
+      "help": "Help",
+      "track_order_hint": "No sign-in required"
     },
     "wishlist": {
       "title": "Favorites"
@@ -681,7 +682,10 @@
   },
   "tracking": {
     "recovery": {
-      "description": "Enter your order number and the email address you used when placing your order.",
+      "description": "Check your order status without an account. Enter your order number and the email address you used when placing your order.",
+      "account_title": "Have a LujanDev account?",
+      "account_description": "View your orders in your purchase history.",
+      "account_action": "View my purchases",
       "order_placeholder": "E.g. 13",
       "order_hint": "You can find the number in your confirmation email.",
       "order_invalid": "Enter a valid order number.",

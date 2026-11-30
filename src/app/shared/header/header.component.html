@@ -748,6 +748,16 @@
                                         <h5 class="text-secondary px-3">{{ currentUser?.name }}</h5>
                                     </ng-template>
                                     <!-- <li class="list-group-item d-flex " *ngIf="currentUser && currentUser.user_guest"> -->
+                                    <li class="list-group-item d-flex" *ngIf="!currentUser?.email">
+                                        <a [routerLink]="['/', country, locale, 'tracking']"
+                                            class="d-flex flex-row w-100 align-items-center">
+                                            <span class="flex-grow-1">
+                                                <span class="d-block">{{ 'footer.help.track_order' | translate }}</span>
+                                                <small class="d-block text-muted">{{ 'header.account.track_order_hint' | translate }}</small>
+                                            </span>
+                                            <i class="icon anm anm-chevron-r-right" aria-hidden="true"></i>
+                                        </a>
+                                    </li>
                                     <li class="list-group-item d-flex" *ngIf="currentUser && !currentUser.email">
                                         <a href="#" onclick="return false;"
                                             [routerLink]="['/', country, locale, 'auth', 'login']"
@@ -778,6 +788,13 @@
                                             class="d-flex flex-row w-100">
                                             <span class="flex-grow-1">{{ 'header.list_account.mypurchases' | translate }} </span>
                                             <i class="icon anm anm-chevron-r-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item d-flex" *ngIf="currentUser?.email">
+                                        <a [routerLink]="['/', country, locale, 'tracking']"
+                                            class="d-flex flex-row w-100 align-items-center">
+                                            <span class="flex-grow-1">{{ 'footer.help.track_order' | translate }}</span>
+                                            <i class="icon anm anm-chevron-r-right" aria-hidden="true"></i>
                                         </a>
                                     </li>
                                     <li class="list-group-item d-flex" *ngIf="currentUser?.email">
@@ -1030,6 +1047,29 @@
         <li class="mobile-menu-bottom">
             <div class="mobile-links">
                 <ul class="list-inline d-inline-flex flex-column w-100">
+                    <!-- LUJANDEV - MOBILE ORDER TRACKING -->
+                    <li>
+                        <a [routerLink]="['/', country, locale, 'tracking']"
+                            (click)="closeMobileMenuAndOverlay()"
+                            class="d-flex align-items-center text-uppercase">
+                            <svg width="18" height="18"
+                                class="me-2 flex-shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/>
+                                <path d="m3 7.5 9 4.5 9-4.5"/>
+                                <path d="M12 12v9"/>
+                                <path d="m7.5 5.25 9 4.5"/>
+                            </svg>
+                            <span>{{ 'footer.help.track_order' | translate }}</span>
+                        </a>
+                    </li>
+                    <!-- END LUJANDEV - MOBILE ORDER TRACKING -->
                     <li *ngIf="!currentUser || !currentUser.email"><a href="login.html"
                             class="d-flex align-items-center text-uppercase" onclick="return false;"
                             [routerLink]="['/', country, locale,  'auth', 'login']"><i
