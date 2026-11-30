@@ -299,6 +299,7 @@
                 <div class="order-item-image">
                   <img [src]="getItemImage(item)"
                        [alt]="item.name || ''"
+                       (error)="onItemImageError($event)"
                        loading="lazy">
                 </div>
 

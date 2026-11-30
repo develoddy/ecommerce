@@ -343,6 +343,23 @@ export class TrackingStatusComponent implements OnInit, OnDestroy {
   /**
    * 🖼️ Obtener imagen de preview del producto
    */
+
+  onItemImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+
+    if (!image) return;
+
+    const fallback = 'assets/images/logo.38890900945d.png';
+    const fallbackUrl = new URL(fallback, document.baseURI).href;
+
+    if (image.src === fallbackUrl) {
+      image.style.visibility = 'hidden';
+      return;
+    }
+
+    image.src = fallback;
+  }
+
   getItemImage(item: any): string {
     // 🎯 Lógica idéntica a successfull-checkout para consistencia visual
     // Priorizar mockup con diseño aplicado (preview) sobre producto genérico
