@@ -238,7 +238,8 @@ export class AuthService {
           localStorage.setItem("user_guest", JSON.stringify(guestData));
           this.userGuestSubject.next(guestData);
         }
-      })
+      }),
+      finalize(() => this.loadingSubject.next(false))
     );
   }
 
