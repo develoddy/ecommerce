@@ -759,6 +759,42 @@ export class SuccessfullCheckoutComponent implements OnInit, OnDestroy {
     };
   }
 
+  formatCheckoutAmount(value: any): string {
+    if (value == null || String(value).trim() === '') {
+      return '';
+    }
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+      return '';
+    }
+
+    const currency = String(
+      this.sale?.currency_payment ||
+      this.sale?.currency_total ||
+      'EUR'
+    ).trim().toUpperCase();
+
+    const locale = this.locale === 'es'
+      ? 'es-ES'
+      : 'en-GB';
+
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount);
+  }
+
   getImageUrl(sale: any): string {
     if (sale.variedade && Array.isArray(sale.variedade.files) && sale.variedade.files.length > 0) {
       // 1️⃣ Preview (aunque visible sea false)
