@@ -125,6 +125,7 @@
           </label>
 
           <input
+            #recoveryOrderField
             id="recoveryOrderInput"
             type="text"
             name="recoveryOrderId"
@@ -180,24 +181,70 @@
         </div>
 
         <button
-          class="tracking-submit"
+          *ngIf="!recoveryAccepted"
+          class="tracking-submit tracking-recovery-submit"
           type="submit"
-          [disabled]="isRecovering || recoveryAccepted"
+          [disabled]="isRecovering"
           [attr.aria-busy]="isRecovering">
 
           <span *ngIf="isRecovering"
                 class="spinner-border spinner-border-sm"
                 aria-hidden="true"></span>
 
-          {{ (isRecovering
-            ? 'tracking.recovery.loading'
-            : 'tracking.recovery.submit') | translate }}
+          <span>
+            {{ (isRecovering
+              ? 'tracking.recovery.loading'
+              : 'tracking.recovery.submit') | translate }}
+          </span>
         </button>
 
-        <div *ngIf="recoveryMessage"
-             [class.tracking-success]="recoveryAccepted"
-             [class.tracking-error]="!recoveryAccepted"
-             [attr.role]="recoveryAccepted ? 'status' : 'alert'">
+        <div *ngIf="recoveryAccepted"
+             class="tracking-recovery-feedback"
+             role="status"
+             aria-live="polite">
+
+          <div class="tracking-recovery-feedback-heading">
+            <svg width="22" height="22"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 aria-hidden="true">
+              <rect x="3" y="5" width="18"
+                    height="14" rx="1"></rect>
+              <path d="m3 6 9 7 9-7"></path>
+            </svg>
+
+            <h2>
+              {{ 'tracking.recovery.accepted_title' | translate }}
+            </h2>
+          </div>
+
+          <p>{{ recoveryMessage | translate }}</p>
+
+          <div class="tracking-recovery-advice">
+            <strong>
+              {{ 'tracking.recovery.no_email_title' | translate }}
+            </strong>
+
+            <p>
+              {{ 'tracking.recovery.no_email_description' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <button
+          *ngIf="recoveryAccepted"
+          class="tracking-submit tracking-recovery-review"
+          type="button"
+          (click)="clearRecoveryMessage(); recoveryOrderField.focus()">
+
+          {{ 'tracking.recovery.review_data' | translate }}
+        </button>
+
+        <div *ngIf="recoveryMessage && !recoveryAccepted"
+             class="tracking-error"
+             role="alert">
           {{ recoveryMessage | translate }}
         </div>
 

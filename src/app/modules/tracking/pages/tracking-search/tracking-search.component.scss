@@ -274,3 +274,90 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+
+// Recovery UX: loading, accepted request and retry.
+
+.tracking-recovery-submit {
+  &:disabled {
+    opacity: 1;
+    background: #111;
+    color: #fff;
+    cursor: wait;
+  }
+
+  &[aria-busy="true"] {
+    text-transform: uppercase;
+  }
+
+  .spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.15em;
+    flex-shrink: 0;
+  }
+}
+
+.tracking-recovery-feedback {
+  padding: 20px;
+  border: 1px solid #e5e5e5;
+  background: #f5f5f5;
+  color: #111;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+  }
+}
+
+.tracking-recovery-feedback-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+.tracking-recovery-advice {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+
+  strong {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  p {
+    color: #555;
+  }
+}
+
+.tracking-recovery-review {
+  background: #fff;
+  color: #111;
+
+  &:hover:not(:disabled) {
+    background: #f5f5f5;
+    color: #111;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tracking-recovery-submit .spinner-border {
+    animation: none;
+  }
+}

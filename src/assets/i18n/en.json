@@ -690,14 +690,18 @@
       "email_hint": "Use the email address associated with your order.",
       "email_invalid": "Enter a valid email address.",
       "submit": "Send tracking link",
-      "loading": "Processing request...",
-      "accepted": "If the details match an eligible order, you will receive a tracking link by email. Please also check your spam folder.",
-      "rate_limit": "Too many requests. Please try again later.",
+      "loading": "Sending request...",
+      "accepted": "We have received your request. If your details match a valid order, you will receive a tracking link by email.",
+      "rate_limit": "You have made too many requests. Please try again later.",
       "unavailable": "The service is temporarily unavailable. Please try again later.",
       "error": "We could not process your request. Please try again.",
       "switch_token": "I already have an access code",
       "switch_email": "Recover access by email",
-      "help_description": "Check your order confirmation email to find your order number."
+      "help_description": "Check your order confirmation email to find your order number.",
+      "accepted_title": "Request received",
+      "no_email_title": "Haven't received the email?",
+      "no_email_description": "Check your order number, the email address used for your purchase and your spam folder.",
+      "review_data": "Review my details"
     },
     "search": {
       "home": "Home",
