@@ -143,9 +143,14 @@ export class CartService {
 
   syncCartWithBackend(data: any[], userId: any) {
     this.loadingSubject.next(true);
-    let headers = new HttpHeaders({ 'token': this._authService.token });
-    let URL = URL_SERVICE + "cart/merge?user_id=" + userId;
-    return this._http.post(URL, { data }, { headers }).pipe(
+    const headers = this.getGuestHeaders().set(
+      'token',
+      this._authService.token
+    );
+
+    const URL = URL_SERVICE + "cart/merge";
+
+    return this._http.post(URL, {}, { headers }).pipe(
         finalize(() => this.loadingSubject.next(false)),
         tap((response: any) => {
             if (response && response.carts) {
@@ -162,10 +167,38 @@ export class CartService {
    * -               CART CACHE SERVICE                             - 
    * ----------------------------------------------------------------
   **/
+  private getGuestHeaders(): HttpHeaders {
+    try {
+      const rawGuest = localStorage.getItem('user_guest');
+
+      if (!rawGuest) {
+        return new HttpHeaders();
+      }
+
+      const guest = JSON.parse(rawGuest);
+      const sessionId = guest?.session_id;
+
+      if (
+        typeof sessionId !== 'string' ||
+        !/^[a-f0-9]{32}$/.test(sessionId)
+      ) {
+        return new HttpHeaders();
+      }
+
+      return new HttpHeaders({
+        'X-Guest-Session': sessionId
+      });
+    } catch {
+      return new HttpHeaders();
+    }
+  }
+
   listCartsCache(isGuest:any): Observable<CartResponse> {
     this.loadingSubject.next(true);
-    let URL = URL_SERVICE+"cartCache/list?isGuest="+isGuest;
-    return this._http.get<CartResponse>(URL).pipe(
+    let URL = URL_SERVICE+"cartCache/list";
+    return this._http.get<CartResponse>(URL, {
+      headers: this.getGuestHeaders()
+    }).pipe(
       finalize(() => this.loadingSubject.next(false))
     );
   }
@@ -173,14 +206,18 @@ export class CartService {
   registerCartCache(data:any) {
     this.loadingSubject.next(true);
     let URL = URL_SERVICE+"cartCache/register";
-    return this._http.post(URL, data).pipe(
+    return this._http.post(URL, data, {
+      headers: this.getGuestHeaders()
+    }).pipe(
       finalize(() => this.loadingSubject.next(false)) 
     );
   }
 
   updateCartCache(data:any) {
     let URL = URL_SERVICE+"cartCache/update";
-    return this._http.put(URL, data,);
+    return this._http.put(URL, data, {
+      headers: this.getGuestHeaders()
+    });
   }
 
   // syncCart(data: any[], userId: any) {
@@ -196,7 +233,9 @@ export class CartService {
   deleteCartCache(cart_id:any) {
     this.loadingSubject.next(true);
     let URL = URL_SERVICE+"cartCache/delete/"+cart_id;
-    return this._http.delete(URL).pipe(
+    return this._http.delete(URL, {
+      headers: this.getGuestHeaders()
+    }).pipe(
       finalize(() => this.loadingSubject.next(false)) 
     );
   }
@@ -204,7 +243,9 @@ export class CartService {
   deleteAllCartCache(isGuest: any) {
     this.loadingSubject.next(true);
     let URL = URL_SERVICE + "cartCache/delete-all/" + isGuest;
-    return this._http.delete(URL).pipe(
+    return this._http.delete(URL, {
+      headers: this.getGuestHeaders()
+    }).pipe(
       finalize(() => this.loadingSubject.next(false)) 
     );
   }

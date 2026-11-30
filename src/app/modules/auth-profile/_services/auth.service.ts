@@ -354,12 +354,20 @@ export class AuthService {
     //this._router.navigate(['/', country, locale, 'home']);
   }
 
+  /**
+   * Legacy compatibility: guest cleanup must never delete
+   * persisted guest records or commercial associations.
+   */
   deleteGuestAndAddresses(): Observable<any> {
-    this.loadingSubject.next(true);
-    let URL = URL_SERVICE+"guests/removeAll";
-    return this._http.delete<any>(URL).pipe(
-      finalize(() => this.loadingSubject.next(false))
-    );
+    return new Observable(observer => {
+      observer.next({
+        success: true,
+        code: 'GUEST_CLEANUP_DISABLED',
+        deletedGuests: 0,
+        deletedAddresses: 0
+      });
+      observer.complete();
+    });
   }
 
   removeUserGuestLocalStorage() {

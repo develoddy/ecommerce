@@ -1,3 +1,4 @@
+import { URL_SERVICE } from 'src/app/config/config';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable, take, throwError } from 'rxjs';
@@ -19,6 +20,48 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const accessToken = this.tokenService.accessToken;
     const guestData = localStorage.getItem('user_guest');
+
+    // Attach guest identity only to the commerce API cart endpoints.
+    try {
+      const apiBase = new URL(
+        URL_SERVICE,
+        window.location.origin
+      );
+
+      const requestUrl = new URL(
+        req.url,
+        window.location.origin
+      );
+
+      const basePath = apiBase.pathname.replace(/\/+$/, '');
+
+      const isGuestCartRequest =
+        requestUrl.origin === apiBase.origin &&
+        (
+          requestUrl.pathname.startsWith(
+            basePath + '/cartCache/'
+          ) ||
+          requestUrl.pathname === basePath + '/cart/merge'
+        );
+
+      if (isGuestCartRequest && guestData) {
+        const guest = JSON.parse(guestData);
+        const sessionId = guest?.session_id;
+
+        if (
+          typeof sessionId === 'string' &&
+          /^[a-f0-9]{32}$/.test(sessionId)
+        ) {
+          req = req.clone({
+            setHeaders: {
+              'X-Guest-Session': sessionId
+            }
+          });
+        }
+      }
+    } catch {
+      // Invalid guest data must not bypass API authentication.
+    }
 
     if (accessToken) {
       const clonedRequest = req.clone({
