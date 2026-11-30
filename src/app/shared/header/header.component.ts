@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, OnDestroy, EventEmitter, Output, ChangeDetectorRef, Renderer2, HostListener } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, debounceTime, forkJoin, fromEvent, Observable, of, Subscription, tap } from 'rxjs';
+import { catchError, debounceTime, fromEvent, Observable, of, Subscription, tap } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AuthService } from 'src/app/modules/auth-profile/_services/auth.service';
 import { CartService } from 'src/app/modules/ecommerce-guest/_service/cart.service';
@@ -491,56 +491,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private syncUserCart(): void {
-    if ( !this.currentUser || !this.currentUser._id ) {
-        console.error("Error: Intentando sincronizar el carrito sin un usuario autenticado.");
-        return;
-    }
 
-    const user_guest = "Guest";
-    // OBTENER ARTICULOS DEL CARRITO DEL USUARIO INVITADO Y DEL USUARIO AUTENTICADO SIMULTÁNEAMENTE
-    forkJoin({
-        respCache: this.cartService.listCartsCache(user_guest),
-        respDatabase: this.cartService.listCarts(this.currentUser._id)
-    }).subscribe({
-      next: ({ respCache, respDatabase }) => {
-        if (respCache && respDatabase) {
-          // SINCRONIZAR AMBOS CARRITOS DE FORMA ORDENADA
-          // COMPROBAR Y ELIMINAR DUPLICADOS ANTES DE SINCRONIZAR
-          const mergedCarts = this.mergeAndRemoveDuplicates(respDatabase.carts || [], respCache.carts || []);
-          
-          // SINCRONIZAR EL CARRITO CON EL BACKEND SOLO SI ES NECESARIO
-          this.cartService.syncCartWithBackend(mergedCarts, this.currentUser._id).subscribe({
-            next: (resp: any) => {
-              console.warn("Carrito sincronizado exitosamente: ", resp);
-            },
-            error: (error) => {
-              console.error("Error al sincronizar el carrito: ", error);
-            }
-          });
-        }
-      },
-      error: (error) => {
-        console.error("Error al obtener los carritos: ", error);
-      }
-    });
-  }
 
-  private mergeAndRemoveDuplicates(databaseCarts: any[], cacheCarts: any[]): any[] {
-    const combinedCarts = [...databaseCarts, ...cacheCarts];
 
-    // Utilizar un Set para almacenar los IDs únicos (puedes usar productId y variedadId)
-    const uniqueCarts = new Map();
-
-    combinedCarts.forEach(cart => {
-        const key = `${cart.product._id}-${cart.variedad.id}`; // Crear clave única
-        if (!uniqueCarts.has(key)) {
-            uniqueCarts.set(key, cart);
-        }
-    });
-
-    return Array.from(uniqueCarts.values());
-  }
 
   private listCartsDatabase(): void {
     //if (!this.currentUser || !this.currentUser._id) {
