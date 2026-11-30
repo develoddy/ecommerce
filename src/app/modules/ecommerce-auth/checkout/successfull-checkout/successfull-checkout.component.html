@@ -139,12 +139,11 @@
             <!-- Número de pedido simple (sin CTA) -->
             <div class="d-inline-block px-4 py-2 mt-3 mb-4" *ngIf="this.sale" style="background: #f8f9fa; border-radius: 8px; border: 2px solid #dee2e6;">
                 <small class="d-block text-muted" style="font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase;">Número de Pedido</small>
-                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="sale.printfulOrderId">#PF{{ sale.printfulOrderId }}</strong>
-                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="!sale.printfulOrderId">{{ sale.n_transaction }}</strong>
-                <div *ngIf="!isModulePurchase" class="ld-reference-actions">
+                <strong class="d-block text-dark ld-order-reference" style="font-size: 1.1rem; letter-spacing: 0.5px; font-family: 'Courier New', monospace;" *ngIf="commercialOrderReference">{{ commercialOrderReference }}</strong>
+                <div *ngIf="!isModulePurchase && commercialOrderReference" class="ld-reference-actions">
                     <button type="button"
                             class="ld-copy-reference"
-                            (click)="copyOrderReference(sale.printfulOrderId ? '#PF' + sale.printfulOrderId : sale.n_transaction)">
+                            (click)="copyOrderReference(commercialOrderReference)">
                         <svg width="14" height="14"
                              viewBox="0 0 24 24"
                              fill="none" stroke="currentColor"
@@ -166,7 +165,7 @@
                 <div *ngIf="!isModulePurchase" class="ld-confirmation-mobile-total">
                     <div class="ld-confirmation-paid">
                         <span>{{ locale === 'es' ? 'Total pagado' : 'Total paid' }}</span>
-                        <strong>{{ sale.total | number: '1.2-2' }} {{ euro }}</strong>
+                        <strong>{{ formatCheckoutAmount(sale.total) }}</strong>
                     </div>
                     <small>{{ sale.method_payment }}</small>
                 </div>
@@ -244,21 +243,13 @@
                                                                 <!-- Precio original tachado -->
                                                                 <span class="money me-2">
                                                                     <span class="price-small old-price text-decoration-line-through">
-                                                                        <span class="me-1">{{ euro }}</span>
-                                                                        <span class="">{{ getFormattedPrice(sale.variedade?.retail_price || sale.price_unitario).integerPart }}.</span>
-                                                                        <span class="">
-                                                                            <span>{{ getFormattedPrice(sale.variedade?.retail_price || sale.price_unitario).decimalPart }}</span>
-                                                                        </span>
+                                                                        {{ formatCheckoutAmount(sale.variedade?.retail_price || sale.price_unitario) }}
                                                                     </span>
                                                                 </span>
                                                                 <!-- Precio con descuento -->
                                                                 <span class="money">
                                                                     <span class="price-small text-danger">
-                                                                        <span class="me-1">{{ euro }}</span>
-                                                                        <span class="">{{ getFormattedPrice(getFinalUnitPrice(sale)).integerPart }}.</span>
-                                                                        <span class="">
-                                                                            <span>{{ getFormattedPrice(getFinalUnitPrice(sale)).decimalPart }}</span>
-                                                                        </span>
+                                                                        {{ formatCheckoutAmount(getFinalUnitPrice(sale)) }}
                                                                     </span>
                                                                 </span>
                                                             </ng-container>
@@ -266,11 +257,7 @@
                                                             <ng-template #normalPrice>
                                                                 <span class="money">
                                                                     <span class="price-small">
-                                                                        <span class="me-1">{{ euro }}</span>
-                                                                        <span class="">{{ getFormattedPrice(getFinalUnitPrice(sale)).integerPart }}.</span>
-                                                                        <span class="">
-                                                                            <span>{{ getFormattedPrice(getFinalUnitPrice(sale)).decimalPart }}</span>
-                                                                        </span>
+                                                                        {{ formatCheckoutAmount(getFinalUnitPrice(sale)) }}
                                                                     </span>
                                                                 </span>
                                                             </ng-template>
@@ -319,9 +306,7 @@
                                                             <div class="product-total d-flex justify-content-between align-items-center p-2" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745;">
                                                                 <span class="fw-semibold text-success" style="font-size: 0.9rem;">Total del producto:</span>
                                                                 <span class="money fw-bold" style="font-size: 1.1rem; color: #28a745;">
-                                                                    <span class="me-1">{{ euro }}</span>
-                                                                    <span>{{ getFormattedPrice(getFinalUnitPrice(sale) * sale.cantidad).integerPart }}.</span>
-                                                                    <span>{{ getFormattedPrice(getFinalUnitPrice(sale) * sale.cantidad).decimalPart }}</span>
+                                                                    {{ formatCheckoutAmount(getFinalUnitPrice(sale) * sale.cantidad) }}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -354,20 +339,12 @@
                                             <!-- Mostrar subtotal original solo si hay descuentos, sino mostrar subtotal final -->
                                             <ng-container *ngIf="hasAnyCartDiscount(); else noDiscountSubtotal">
                                                 <span class="price-small fw-light old-price text-decoration-line-through">
-                                                    <span class="me-1">{{ euro }}</span>
-                                                    <span class="">{{ getFormattedPrice(getOriginalSubtotal()).integerPart }}.</span>
-                                                    <span class="">
-                                                        <span>{{ getFormattedPrice(getOriginalSubtotal()).decimalPart }}</span>
-                                                    </span>
+                                                    {{ formatCheckoutAmount(getOriginalSubtotal()) }}
                                                 </span>
                                             </ng-container>
                                             <ng-template #noDiscountSubtotal>
                                                 <span class="price-small fw-light">
-                                                    <span class="me-1">{{ euro }}</span>
-                                                    <span class="">{{ getFormattedPrice(getSubtotal()).integerPart }}.</span>
-                                                    <span class="">
-                                                        <span>{{ getFormattedPrice(getSubtotal()).decimalPart }}</span>
-                                                    </span>
+                                                    {{ formatCheckoutAmount(getSubtotal()) }}
                                                 </span>
                                             </ng-template>
                                         </span>
@@ -378,11 +355,7 @@
                                         <span class="col-6 col-sm-6 cart-subtotal-title fw-light text-danger">Descuento</span>
                                         <span class="col-6 col-sm-6 cart-subtotal-title cart-subtotal text-end text-danger">
                                             <span class="price-small fw-light">
-                                                <span class="me-1">{{ euro }}</span>
-                                                -<span class="">{{ getFormattedPrice(getTotalDiscount()).integerPart }}.</span>
-                                                <span class="">
-                                                    <span>{{ getFormattedPrice(getTotalDiscount()).decimalPart }}</span>
-                                                </span>
+                                                {{ formatCheckoutAmount(-getTotalDiscount()) }}
                                             </span>
                                         </span>
                                     </div>
@@ -401,11 +374,7 @@
                                     <span class="col-6 col-sm-6 cart-subtotal-title fs-5 text-uppercase fw-bold">Total</span>
                                     <span class="col-6 col-sm-6 cart-subtotal-title fs-5 cart-subtotal text-end">
                                         <span class="money price fw-bold">
-                                            <span class="me-1">{{ euro }}</span>
-                                            <span class="">{{ getFormattedPrice(getTotal()).integerPart }}.</span>
-                                            <span class="">
-                                                <span>{{ getFormattedPrice(getTotal()).decimalPart }}</span>
-                                            </span>
+                                            {{ formatCheckoutAmount(getTotal()) }}
                                         </span>
                                     </span>
                                 </div>
@@ -563,7 +532,7 @@
                                                 <i class="icon anm anm-hashtag me-2" style="color: #6f42c1;"></i>
                                                 <div>
                                                     <small class="text-muted d-block" style="font-size: 0.75rem;">ID del pedido</small>
-                                                    <strong>{{ sale.printfulOrderId ? '#PF' + sale.printfulOrderId : sale.n_transaction }}</strong>
+                                                    <strong>{{ commercialOrderReference }}</strong>
                                                 </div>
                                             </div>
                                             <div class="mb-2 d-flex align-items-center">
@@ -577,7 +546,7 @@
                                                 <i class="icon anm anm-dollar me-2" style="color: #6f42c1;"></i>
                                                 <div>
                                                     <small class="text-muted d-block" style="font-size: 0.75rem;">Total pagado</small>
-                                                    <strong class="text-success" style="font-size: 1.1rem;">{{ (sale.total | number: '1.2-2') }}{{ euro }}</strong>
+                                                    <strong class="text-success" style="font-size: 1.1rem;">{{ formatCheckoutAmount(sale.total) }}</strong>
                                                 </div>
                                             </div>
                                         </div>
@@ -612,7 +581,7 @@
 
                         <!-- Contactar soporte -->
                         <div class="col-12 col-md-6">
-                            <a [href]="'mailto:soporte@lujandev.com?subject=Consulta sobre pedido ' + (sale?.printfulOrderId ? '#PF' + sale.printfulOrderId : sale?.n_transaction) + '&body=Hola, tengo una consulta sobre mi pedido.'" class="text-decoration-none d-block">
+                            <a [href]="'mailto:soporte@lujandev.com?subject=Consulta sobre pedido ' + commercialOrderReference.replace('#', '%23') + '&body=Hola, tengo una consulta sobre mi pedido.'" class="text-decoration-none d-block">
                                 <button class="btn-dark-ld">
                                     <i class="me-3 icon anm anm-envelope-l" style="font-size: 1.3rem;"></i>
                                     <span style="font-size: 1rem;">¿Necesitas ayuda?</span>

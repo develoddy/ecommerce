@@ -216,6 +216,7 @@
       "all_products": "Todos los productos"
     },
     "help": {
+      "track_order": "Seguir mi pedido",
       "title": "AYUDA",
       "shipping": "Envíos",
       "returns": "Devoluciones",
@@ -679,6 +680,29 @@
     }
   },
   "tracking": {
+    "recovery": {
+      "description": "Introduce el número de pedido y el email que utilizaste al realizar tu compra.",
+      "order_placeholder": "Ej. 13",
+      "order_hint": "Encontrarás el número en tu email de confirmación.",
+      "order_invalid": "Introduce un número de pedido válido.",
+      "email_label": "Email de compra",
+      "email_placeholder": "tu@email.com",
+      "email_hint": "Utiliza el email asociado a tu pedido.",
+      "email_invalid": "Introduce una dirección de email válida.",
+      "submit": "Enviar enlace de seguimiento",
+      "loading": "Enviando solicitud...",
+      "accepted": "Hemos recibido tu solicitud. Si los datos coinciden con un pedido válido, recibirás un enlace de seguimiento por email.",
+      "rate_limit": "Has realizado demasiadas solicitudes. Inténtalo más tarde.",
+      "unavailable": "El servicio no está disponible temporalmente. Inténtalo más tarde.",
+      "error": "No hemos podido procesar tu solicitud. Inténtalo de nuevo.",
+      "switch_token": "Ya tengo un código de acceso",
+      "switch_email": "Recuperar acceso mediante email",
+      "help_description": "Consulta el email de confirmación de tu compra para encontrar el número de pedido.",
+      "accepted_title": "Solicitud recibida",
+      "no_email_title": "¿No recibes el correo?",
+      "no_email_description": "Comprueba el número de pedido, el email que utilizaste al realizar tu compra y tu carpeta de correo no deseado.",
+      "review_data": "Revisar mis datos"
+    },
     "search": {
       "home": "Inicio",
       "eyebrow": "SEGUIMIENTO DE PEDIDOS",
@@ -757,5 +781,32 @@
         "unknown": "Hay una incidencia pendiente de revisión."
       }
     }
+  },
+  "purchase_tracking": {
+    "view_order": "Consultar mi pedido",
+    "download_receipt": "Descargar recibo",
+    "generating": "Generando...",
+    "title": "Mis compras",
+    "empty_title": "Aún no tienes ninguna compra",
+    "empty_description": "Cuando compres algo online, aparecerá aquí.",
+    "discover": "Descubrir lo último",
+    "order": "Pedido #",
+    "date": "Fecha:",
+    "paid_with": "Pagado con:",
+    "total": "Total:",
+    "sku": "Art. nº",
+    "quantity": "Cant:",
+    "status": "Estado:",
+    "discount": "% de descuento",
+    "original_price": "Precio original:",
+    "saving": "Ahorro:",
+    "summary": "Resumen",
+    "orders": "Pedidos",
+    "last_purchase": "Última compra",
+    "help": "Ayuda",
+    "customer_service": "Atención al cliente",
+    "final_price": "Precio final",
+    "price": "Precio",
+    "back_to_purchases": "Volver a mis compras"
   }
 }

@@ -671,6 +671,14 @@ export class SuccessfullCheckoutComponent implements OnInit, OnDestroy {
     );
   }
 
+  get commercialOrderReference(): string {
+    const id = Number(this.sale?.id);
+
+    return Number.isSafeInteger(id) && id > 0
+      ? `#${id}`
+      : '';
+  }
+
   navigateToHome() {
     this.subscriptionService.setShowSubscriptionSection(true);
     this._router.navigate(['/', this.country, this.locale, 'shop', 'home']);
@@ -749,6 +757,42 @@ export class SuccessfullCheckoutComponent implements OnInit, OnDestroy {
       integerPart: formatted[0], // Parte entera
       decimalPart: formatted[1], // Parte decimal
     };
+  }
+
+  formatCheckoutAmount(value: any): string {
+    if (value == null || String(value).trim() === '') {
+      return '';
+    }
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+      return '';
+    }
+
+    const currency = String(
+      this.sale?.currency_payment ||
+      this.sale?.currency_total ||
+      'EUR'
+    ).trim().toUpperCase();
+
+    const locale = this.locale === 'es'
+      ? 'es-ES'
+      : 'en-GB';
+
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount);
   }
 
   getImageUrl(sale: any): string {
