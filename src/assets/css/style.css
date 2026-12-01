@@ -3082,7 +3082,7 @@ a.logo {
 .from-build-banner {
     width: 100%;
     aspect-ratio: 1920 / 645;
-    background-image: url('/assets/images/parallax/from-the-build-banner.png');
+    background-image: url('/assets/images/parallax/from-the-build-banner.webp');
     background-size: 100% 100% !important;
     background-position: center !important;
     background-repeat: no-repeat !important;

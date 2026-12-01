@@ -1,5 +1,25 @@
+/* PERF-02: Reserve hero space before Slick initialization */
+:host {
+    display: block;
+}
+
+.slideshow-wrapper,
+.home-slideshow,
+.home-slideshow .slide {
+    height: 100vh;
+}
+
 .home-slideshow .slide {
     display: block !important;
+}
+
+/* Prevent secondary slides from stacking before Slick initializes */
+.home-slideshow:not(.slick-initialized) {
+    overflow: hidden;
+}
+
+.home-slideshow:not(.slick-initialized) > .slide:not(:first-child) {
+    display: none !important;
 }
 
 .home-slideshow .slide .slideshow-wrap,
