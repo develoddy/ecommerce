@@ -236,9 +236,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initializeHomeData(): void {
-    const TIME_NOW = new Date().getTime();
 
-    const listHomeSubscription = this.homeService.listHome(TIME_NOW).subscribe((resp: any) => {
+
+    const listHomeSubscription = this.homeService.listCurrentHome().subscribe((resp: any) => {
       this.processBasicData(resp);
       this.processProductPrices(resp);
       this.finalizeDataProcessing();

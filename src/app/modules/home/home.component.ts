@@ -177,9 +177,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.homeLoading = true;
     this.homeLoadError = false;
 
-    const TIME_NOW = new Date().getTime();
 
-    const listHomeSubscription = this.homeService.listHome(TIME_NOW).subscribe({
+
+    const listHomeSubscription = this.homeService.listCurrentHome().subscribe({
       next: (resp: any) => {
         console.log('✅ Home data received:', resp);
         this.processBasicData(resp);

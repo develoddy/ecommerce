@@ -140,14 +140,9 @@ export class AppComponent implements AfterViewInit {
     // 🔄 Refresh proactivo de tokens cada 2 minutos
     this.initTokenRefreshTimer();
 
-    // Check if products exist for chat widget visibility
-    this.homeService.listHome().subscribe({
-      next: (resp: any) => {
-        this.hasProducts = resp && resp.our_products && resp.our_products.length > 0;
-      },
-      error: () => {
-        this.hasProducts = false;
-      }
+    // Reuse product availability without requesting the catalogue.
+    this.homeService.hasProducts$.subscribe((hasProducts: boolean) => {
+      this.hasProducts = hasProducts;
     });
 
     setTimeout(() => {
