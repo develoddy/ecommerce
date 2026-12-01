@@ -1,11 +1,4 @@
-<app-store-loader
-  *ngIf="editorialLoading || (loader.loading$ | async)">
-</app-store-loader>
-
-<div class="editorial-page"
-     [class.editorial-is-loading]="editorialLoading || (loader.loading$ | async)"
-     [attr.aria-busy]="editorialLoading || (loader.loading$ | async)"
-     [attr.inert]="(editorialLoading || (loader.loading$ | async)) ? '' : null">
+<div class="editorial-page">
 
   <!-- HEADER COMPARTIDO -->
   <app-header></app-header>
@@ -28,6 +21,7 @@
           [src]="banner.imagen_desktop_url"
           alt=""
           loading="eager"
+          fetchpriority="high"
           (load)="onEditorialImageLoad()"
           (error)="onEditorialImageError()">
 
@@ -42,6 +36,7 @@
           src="assets/images/store-editorial/store-editorial-hero.png"
           alt=""
           loading="eager"
+          fetchpriority="high"
           (load)="onEditorialImageLoad()"
           (error)="onEditorialFallbackError()">
 
