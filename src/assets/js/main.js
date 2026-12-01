@@ -429,31 +429,7 @@ function HOMEINITTEMPLATE ($, undefined) {
      -----------------------------------------*/
     /* 13.1 Homepage Slideshow */
     function home_slider() {
-        var $slider = $('.home-slideshow');
-        if ($slider.length) {
-            $slider.slick({
-                dots: true,
-                infinite: true,
-                slidesToShow: 1,
-                slidesToScroll: 1,
-                fade: true,
-                arrows: false,
-                autoplay: true,
-                autoplaySpeed: 7000,
-                lazyLoad: 'ondemand',
-                adaptiveHeight: false  // importante para fullscreen
-            });
-
-            // Forzar altura de los slides después de que Slick calcula posiciones
-            $slider.on('setPosition', function () {
-                $(this).find('.slide').css('height', $(window).height());
-            });
-
-            // Ajustar altura al redimensionar
-            $(window).on('resize', function() {
-                $slider.find('.slide').height($(window).height());
-            });
-        }
+        homeSlider($);
     }
     home_slider();
 
@@ -2106,28 +2082,37 @@ function menuProductSlider($) {
 
 function homeSlider($) {
     var $slider = $('.home-slideshow');
-    if ($slider.length) {
-        $slider.slick({
-            dots: true,
-            infinite: true,
-            slidesToShow: 1,
-            slidesToScroll: 1,
-            fade: true,
-            arrows: false,
-            autoplay: true,
-            autoplaySpeed: 7000,
-            lazyLoad: 'ondemand',
-            adaptiveHeight: false  // importante para fullscreen
-        });
 
-        // Ajustar altura de los slides
-        const setSlideHeight = () => {
-            $slider.find('.slide').height($(window).height());
-        };
-        setSlideHeight();
-        $slider.on('setPosition', setSlideHeight);
-        $(window).on('resize', setSlideHeight);
+    if (!$slider.length || $slider.hasClass('slick-initialized')) {
+        return;
     }
+
+    const setSlideHeight = () => {
+        $slider.find('.slide').height($(window).height());
+    };
+
+    setSlideHeight();
+
+    $slider
+        .off('setPosition.lujandevHomeSlider')
+        .on('setPosition.lujandevHomeSlider', setSlideHeight);
+
+    $slider.slick({
+        dots: true,
+        infinite: true,
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        fade: true,
+        arrows: false,
+        autoplay: true,
+        autoplaySpeed: 7000,
+        lazyLoad: 'ondemand',
+        adaptiveHeight: false
+    });
+
+    $(window)
+        .off('resize.lujandevHomeSlider')
+        .on('resize.lujandevHomeSlider', setSlideHeight);
 }
 
 // Expón la función al objeto global `window`

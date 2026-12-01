@@ -49,7 +49,7 @@ declare function cleanupProductZoom($: any): any;
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
 })
-export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
+export class HomeComponent implements OnInit, OnDestroy {
   euro = '€';
   besProducts: any = [];
   ourProducts: any = [];
@@ -82,7 +82,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   variedades: any[] = [];
   errorResponse: boolean = false;
   errorMessage: any = '';
-  // isLoading flag removed: using LoaderService.loading$ in template via async pipe
+  public homeLoading = true;
+  public homeLoadError = false;
+  private homeInitTimer: ReturnType<typeof setTimeout> | undefined;
   locale: string = '';
   country: string = '';
   CURRENT_USER_AUTHENTICATED: any = null;
@@ -140,49 +142,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.currentGridView = this.gridViewService.getCurrentView();
   }
 
-  ngAfterViewInit() {
-    const images = document.querySelectorAll<HTMLImageElement>('.home-slideshow img');
-    let loadedCount = 0;
-
-    images.forEach((img) => {
-      if (img.complete) {
-        loadedCount++;
-      } else {
-        img.onload = () => {
-          loadedCount++;
-          if (loadedCount === images.length) {
-            this.initSlider();
-          }
-        };
-      }
-    });
-
-    if (loadedCount === images.length) {
-      this.initSlider();
-    }
-  }
-
-  initSlider() {
-  if (window && homeSlider($)) {
-      homeSlider($);
-
-      const $slides = $('.home-slideshow .slide');
-
-      // Forzar altura a 100vh
-      const setSlideHeight = () => {
-        $slides.css('height', $(window).height() + 'px');
-      };
-
-      setSlideHeight(); // al inicio
-      $slides.on('setPosition', setSlideHeight); // cuando Slick reorganice
-      $(window).on('resize', setSlideHeight); // al redimensionar
-    }
-  }
-
   ngOnInit(): void {
     this.initializeComponent();
     this.initializeHomeData();
-    this.initializePostLoadTasks();
   }
 
   private initializeComponent(): void {
@@ -212,6 +174,9 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initializeHomeData(): void {
+    this.homeLoading = true;
+    this.homeLoadError = false;
+
     const TIME_NOW = new Date().getTime();
 
     const listHomeSubscription = this.homeService.listHome(TIME_NOW).subscribe({
@@ -220,8 +185,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.processBasicData(resp);
         this.processProductPrices(resp);
         this.finalizeDataProcessing();
+        this.homeLoading = false;
+        this.initializePostLoadTasks();
       },
       error: (error: any) => {
+        this.homeLoading = false;
+        this.homeLoadError = true;
         console.error('❌ Error loading home data:', error);
         console.error('📊 Status:', error.status);
         console.error('📊 StatusText:', error.statusText);
@@ -343,18 +312,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private initializePostLoadTasks(): void {
-    this.subscriptions.add(
-      this.loader.loading$.subscribe((isLoading) => {
-        if (!isLoading) {
-          setTimeout(() => {
-            this.setupFlashSaleTimers();
-            this.initializeUIComponents();
-          }, 200);
-        } else {
-          this.cleanupUIComponents();
-        }
-      })
-    );
+    this.homeInitTimer = setTimeout(() => {
+      this.homeInitTimer = undefined;
+      this.setupFlashSaleTimers();
+      this.initializeUIComponents();
+    }, 200);
   }
 
   private setupFlashSaleTimers(): void {
@@ -793,6 +755,20 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    $(window).off('resize.lujandevHomeSlider');
+
+    const $homeSlider = $('.home-slideshow');
+
+    $homeSlider.off('.lujandevHomeSlider');
+
+    if ($homeSlider.hasClass('slick-initialized')) {
+      $homeSlider.slick('unslick');
+    }
+
+    if (this.homeInitTimer !== undefined) {
+      clearTimeout(this.homeInitTimer);
+    }
+
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
