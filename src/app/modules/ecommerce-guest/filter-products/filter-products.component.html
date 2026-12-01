@@ -1,7 +1,7 @@
-<app-store-loader *ngIf="loader.loading$ | async"></app-store-loader>
+
 
 <!--Page Wrapper-->
-<div class="page-wrapper" *ngIf="!(loader.loading$ | async)">
+<div class="page-wrapper">
     <!-- Body Container -->
     <div id="page-content">
         <!--Page Header-->
@@ -55,7 +55,22 @@
                 (searchProducts)="onSearchProducts($event)"
             ></app-sidebar-filter>
 
+            <div *ngIf="catalogueLoadError && !catalogueLoading"
+                 class="text-center py-5" role="alert">
+                <p>{{ locale === 'es'
+                    ? 'No hemos podido cargar los productos.'
+                    : 'We could not load the products.' }}</p>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        (click)="retryCatalogue()">
+                    {{ locale === 'es' ? 'Reintentar' : 'Try again' }}
+                </button>
+            </div>
+
             <app-products-list
+                *ngIf="!catalogueLoadError"
+                [loading]="catalogueLoading"
                 [currentUser]="currentUser"
                 [products]="products"
                 [euro]="euro"

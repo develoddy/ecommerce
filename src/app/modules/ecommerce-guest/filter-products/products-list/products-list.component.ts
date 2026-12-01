@@ -23,6 +23,7 @@ export class ProductsListComponent implements OnInit, OnChanges {
   @Input() getPriceParts: any;
   @Input() getRouterDiscount: any;
   @Input() changeProductImage: any;
+  @Input() loading = false;
   @Input() currentUser: any; // Usuario actual para el carrito
   @Input() gridViewMode: GridViewMode = { columns: 4, type: 'grid', className: 'grid-4-col' };
   

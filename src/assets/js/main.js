@@ -494,7 +494,12 @@ function HOMEINITTEMPLATE ($, undefined) {
 
     /* 13.4 Sidebar Product */
     function menu_product_slider() {
-        var $slider = $('.weekly-product');
+        var $slider = $('.weekly-product')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
+
         if ($slider.length) {
             $slider.slick({
                 dots: false,
@@ -2069,10 +2074,13 @@ function productSlider5items($) {
 
 function menuProductSlider($) {
     try {
-        const weeklyProduct = $('.weekly-product');
-        console.log("$('.weekly-product').length: ", weeklyProduct ? weeklyProduct.length : 0);
-        
-        if (weeklyProduct && weeklyProduct.length > 0) {
+        const weeklyProduct = $('.weekly-product')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
+
+        if (weeklyProduct.length > 0) {
             weeklyProduct.slick({
                 dots: false,
                 slidesToShow: 2,

@@ -50,6 +50,12 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
   is_discount:any = 1; // 1 ES NORMAL, Y 2 ES PRODUCTO CON DESCUENTO
   variedad_selected:any = {_id: null};
   products: any[] = [];
+  catalogueLoading = true;
+  catalogueLoadError = false;
+  private catalogueRequest?: Subscription;
+  private lastLogoPosition = '';
+  private lastPriceRange?: string;
+  private catalogueUITimer?: ReturnType<typeof setTimeout>;
   product_selected:any=null;
   categoryTitle: string = '';
   slug:any=null;
@@ -158,7 +164,7 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
         this.categories_selecteds = [];
         this.variedad_selected = {_id: null};
         this.is_discount = 1;
-        this.filterForCategorie(this.idCategorie);
+        this.filterForCategorie(this.idCategorie, false);
       } 
 
       this.filterProduct(this.logo_position); // Aplicar filtros (principalmente categoría) sin tratar slug como posición de logo
@@ -174,7 +180,6 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
     // Slider initialization handled by loader subscription
 
     // Initialize UI components after loading completes
-    this.initializePostLoadTasks();
   }
 
 
@@ -345,67 +350,83 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
     this.subscriptions.add(configSubscription);
   }
 
+  retryCatalogue(): void {
+    this.filterProduct(this.lastLogoPosition, this.lastPriceRange);
+  }
+
   filterProduct(logo_position: string = '', priceRange?: string) {
+    this.lastLogoPosition = logo_position;
+    this.lastPriceRange = priceRange;
+    this.catalogueRequest?.unsubscribe();
+    this.cancelCatalogueUIInitialization();
+    this.catalogueLoading = true;
+    this.catalogueLoadError = false;
     this.products = [];
-    setTimeout(() => {
-      // Lógica de filtrado de precio: omitir rango si hay categoría seleccionada
-      const defaultMin = 15;
-      const defaultMax = 100;
-      let priceMin: number | null = null;
-      let priceMax: number | null = null;
-      if (priceRange) {
-        const priceArray = priceRange.replace(/\$/g, "").split(" - ");
-        priceMin = priceArray[0] ? parseFloat(priceArray[0].trim()) : null;
-        priceMax = priceArray[1] ? parseFloat(priceArray[1].trim()) : null;
-      } else if (this.categories_selecteds.length > 0) {
-        // Filtrado inicial por categoría: no aplicar filtro de precio
-        priceMin = 0;
-        priceMax = 0;
-      } else {
-        // Rango predeterminado
-        priceMin = defaultMin;
-        priceMax = defaultMax;
+    // Lógica de filtrado de precio: omitir rango si hay categoría seleccionada
+    const defaultMin = 15;
+    const defaultMax = 100;
+    let priceMin: number | null = null;
+    let priceMax: number | null = null;
+    if (priceRange) {
+      const priceArray = priceRange.replace(/\$/g, "").split(" - ");
+      priceMin = priceArray[0] ? parseFloat(priceArray[0].trim()) : null;
+      priceMax = priceArray[1] ? parseFloat(priceArray[1].trim()) : null;
+    } else if (this.categories_selecteds.length > 0) {
+      // Filtrado inicial por categoría: no aplicar filtro de precio
+      priceMin = 0;
+      priceMax = 0;
+    } else {
+      // Rango predeterminado
+      priceMin = defaultMin;
+      priceMax = defaultMax;
+    }
+
+    //if (!logo_position) return; // Si logo_position no está definido, salir de la función
+
+    if (logo_position && logo_position !== '') {
+      if (logo_position === 'logo-central') {
+        this.logo_position_selected = 'center';
+      } else if (logo_position == 'logo-lateral') {
+        this.logo_position_selected = 'right_top';
+      }
+    }
+
+    this.filtersApplied = this.categories_selecteds.length > 0 || this.selectedColors.length > 0 || this.variedad_selected.length > 0 || this.variedad_selected != '' || priceMin !== defaultMin || priceMax !== defaultMax || this.logo_position_selected !== '';
+
+    let data = {
+      categories_selecteds: this.categories_selecteds,
+      is_discount: this.is_discount,
+      variedad_selected: this.variedad_selected.id ? this.variedad_selected : null,
+      price_min: priceMin,
+      price_max: priceMax,
+      selectedColors: this.selectedColors,
+      logo_position_selected: this.logo_position_selected
+    };
+
+    this.catalogueRequest = this._ecommerceGuestService.filterProduct(data).subscribe((resp: any) => {
+      this.products = resp.products;
+
+      // Apply frontend filters after backend response
+      if (this.showOnlyDiscounted && this.products) {
+        this.products = this.filterProductsWithDiscounts(this.products);
       }
 
-      //if (!logo_position) return; // Si logo_position no está definido, salir de la función
-      
-      if (logo_position && logo_position !== '') {
-        if (logo_position === 'logo-central') {
-          this.logo_position_selected = 'center';
-        } else if (logo_position == 'logo-lateral') {
-          this.logo_position_selected = 'right_top';
-        }
+      if (this.searchQuery && this.searchQuery.trim() && this.products) {
+        this.products = this.filterProductsBySearch(this.products, this.searchQuery);
       }
 
-      this.filtersApplied = this.categories_selecteds.length > 0 || this.selectedColors.length > 0 || this.variedad_selected.length > 0 || this.variedad_selected != '' || priceMin !== defaultMin || priceMax !== defaultMax || this.logo_position_selected !== '';
+      if (this.products) {
+        this.setColoresDisponibles();
+      }
 
-      let data = {
-        categories_selecteds: this.categories_selecteds,
-        is_discount: this.is_discount,
-        variedad_selected: this.variedad_selected.id ? this.variedad_selected : null,
-        price_min: priceMin,
-        price_max: priceMax,
-        selectedColors: this.selectedColors,
-        logo_position_selected: this.logo_position_selected
-      };
-      
-      this._ecommerceGuestService.filterProduct(data).subscribe((resp: any) => {
-        this.products = resp.products;
-        
-        // Apply frontend filters after backend response
-        if (this.showOnlyDiscounted && this.products) {
-          this.products = this.filterProductsWithDiscounts(this.products);
-        }
-        
-        if (this.searchQuery && this.searchQuery.trim() && this.products) {
-          this.products = this.filterProductsBySearch(this.products, this.searchQuery);
-        }
-        
-        if (this.products) {
-          this.setColoresDisponibles();
-        }
-      });
-    }, 500);
+      this.catalogueLoading = false;
+      this.scheduleCatalogueUIInitialization();
+    }, error => {
+      console.error('Catalogue loading error:', error);
+      this.catalogueLoadError = true;
+      this.catalogueLoading = false;
+    });
+
   }
 
   onFilterByPrice(priceRange: string) {
@@ -476,7 +497,7 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
     return colorMap[color] || '';
   }
 
-  filterForCategorie(idCategorie:any) {
+  filterForCategorie(idCategorie:any, loadProducts = true) {
     let index = this.categories_selecteds.findIndex((item:any) => item === Number(idCategorie) );
     if (index != -1) {
       this.categories_selecteds.splice(index, 1);
@@ -490,7 +511,9 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
     
     this.updateCategoryTitle();
 
-    this.filterProduct();
+    if (loadProducts) {
+      this.filterProduct();
+    }
     this.updateSEOForFilters();
   }
 
@@ -829,6 +852,8 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
 
   /* ------------------ DESTROY ------------------ */
   ngOnDestroy(): void {
+    this.cancelCatalogueUIInitialization();
+    this.catalogueRequest?.unsubscribe();
     if (this.subscriptions) {
       this.subscriptions.unsubscribe();
     }
@@ -844,16 +869,31 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
   /**
    * Initialize tasks after page loading completes
    */
-  private initializePostLoadTasks(): void {
-    this.subscriptions.add(
-      this.loader.loading$.subscribe((isLoading) => {
-        if (!isLoading) {
-          setTimeout(() => {
-            this.initializeUIComponents();
-          }, 500);
+  private cancelCatalogueUIInitialization(): void {
+    if (this.catalogueUITimer !== undefined) {
+      clearTimeout(this.catalogueUITimer);
+      this.catalogueUITimer = undefined;
+    }
+  }
+
+  private scheduleCatalogueUIInitialization(): void {
+    this.cancelCatalogueUIInitialization();
+
+    this.ngZone.runOutsideAngular(() => {
+      this.catalogueUITimer = setTimeout(() => {
+        this.catalogueUITimer = undefined;
+
+        if (this.catalogueLoading || this.catalogueLoadError) {
+          return;
         }
-      })
-    );
+
+        this.ngZone.run(() => {
+          this.cdr.detectChanges();
+        });
+
+        this.initializeUIComponents();
+      }, 150);
+    });
   }
 
   /**

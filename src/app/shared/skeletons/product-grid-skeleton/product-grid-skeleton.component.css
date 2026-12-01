@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.skeleton-card {
+  width: 100%;
+  background: #ffffff;
+}
+
+.skeleton-image {
+  width: 100%;
+  aspect-ratio: 625 / 808;
+  background: #e4e2df;
+}
+
+.skeleton-details {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.skeleton-line {
+  background: #cfccc8;
+  border-radius: 2px;
+}
+
+.skeleton-vendor {
+  width: 35%;
+  height: 9px;
+  margin-bottom: 7px;
+}
+
+.skeleton-title {
+  width: 80%;
+  height: 13px;
+  margin-bottom: 8px;
+}
+
+.skeleton-price {
+  width: 30%;
+  height: 12px;
+}
+
+.skeleton-variants {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.skeleton-variants span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #cfccc8;
+}
+
+@media (max-width: 767px) {
+  .skeleton-title {
+    height: 11px;
+  }
+
+  .skeleton-price {
+    height: 11px;
+  }
+}

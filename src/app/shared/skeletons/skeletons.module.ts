@@ -4,12 +4,14 @@ import { CommonModule } from '@angular/common';
 import { ProductSliderSkeletonComponent } from './product-slider-skeleton/product-slider-skeleton.component';
 import { ProductSingleSkeletonComponent } from './product-single-skeleton/product-single-skeleton.component';
 import { ProductDetailSkeletonComponent } from './product-detail-skeleton/product-detail-skeleton.component';
+import { ProductGridSkeletonComponent } from './product-grid-skeleton/product-grid-skeleton.component';
 
 @NgModule({
   declarations: [
     ProductSliderSkeletonComponent,
     ProductSingleSkeletonComponent,
-    ProductDetailSkeletonComponent
+    ProductDetailSkeletonComponent,
+    ProductGridSkeletonComponent
   ],
   imports: [
     CommonModule
@@ -17,7 +19,8 @@ import { ProductDetailSkeletonComponent } from './product-detail-skeleton/produc
   exports: [
     ProductSliderSkeletonComponent,
     ProductSingleSkeletonComponent,
-    ProductDetailSkeletonComponent
+    ProductDetailSkeletonComponent,
+    ProductGridSkeletonComponent
   ]
 })
 export class SkeletonsModule { }

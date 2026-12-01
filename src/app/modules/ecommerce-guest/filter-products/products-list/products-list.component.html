@@ -1,3 +1,13 @@
+<div *ngIf="loading" role="status" aria-busy="true">
+    <span class="visually-hidden">
+        {{ locale === 'es' ? 'Cargando productos' : 'Loading products' }}
+    </span>
+    <app-product-grid-skeleton
+        [gridClasses]="gridClasses">
+    </app-product-grid-skeleton>
+</div>
+
+<ng-container *ngIf="!loading">
 <div class="row">
     <div class="col-12 main-col p-0">
         <div class="grid-products grid-view-items px-2 px-md-3 px-lg-4">
@@ -155,3 +165,5 @@
         </div>
     </div>
 </div>
+
+</ng-container>
