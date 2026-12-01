@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable, of, timer } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +23,7 @@ export class CustomPreloadingStrategy implements PreloadingStrategy {
     preload(route: Route, load: () => Observable<any>): Observable<any> {
         // Si el módulo tiene data: { preload: true }, lo precargamos
         if (route.data && route.data['preload']) {
-            return load();
+            return timer(5000).pipe(switchMap(() => load()));
         } else {
             return of(null);
         }
