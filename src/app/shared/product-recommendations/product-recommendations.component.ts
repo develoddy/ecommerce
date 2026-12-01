@@ -37,6 +37,7 @@ export class ProductRecommendationsComponent
   indicatorPosition = 0;
 
   private observer?: ResizeObserver;
+  private initialScrollFrame?: number;
 
   constructor(
     private priceService: PriceCalculationService,
@@ -52,10 +53,17 @@ export class ProductRecommendationsComponent
       this.observer.observe(this.track.nativeElement);
     }
 
-    this.updateScroll();
+    this.initialScrollFrame = requestAnimationFrame(() => {
+      this.initialScrollFrame = undefined;
+      this.ngZone.run(() => this.updateScroll());
+    });
   }
 
   ngOnDestroy(): void {
+    if (this.initialScrollFrame !== undefined) {
+      cancelAnimationFrame(this.initialScrollFrame);
+    }
+
     this.observer?.disconnect();
   }
 

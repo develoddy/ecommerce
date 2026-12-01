@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   NgZone,
   ChangeDetectorRef,
   Component,
@@ -79,7 +78,7 @@ declare function menuProductSlider($: any): any;
     './styles/product-responsive.css',
   ],
 })
-export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy {
+export class LandingProductComponent implements OnInit, OnDestroy {
   currentUrl: string = '';
   euro = '€';
   listAddressClients: any = [];
@@ -98,7 +97,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   title: any = null;
   description: any = null;
   sale_detail_selected: any = null;
-  
+
   // Variable separada para calificación de reseñas (1-5 estrellas)
   calificacion: number = 0;
   REVIEWS: any = null;
@@ -199,62 +198,16 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
   private pendingProductScroll = false;
 
-  ngAfterViewInit(): void {
-    this.loader.loading$.subscribe(isLoading => {
-      if (!isLoading) {
-        // Espera a que Angular pinte el DOM
-        this.ngZone.runOutsideAngular(() => {
-          setTimeout(() => {
-            // Inicializa todos los sliders, incluido product-thumb
-            (window as any).cleanupSliders($);
-            (window as any).HOMEINITTEMPLATE($);
-            (window as any).productZoom($);
-            (window as any).pswp($);
-            (window as any).productSlider5items($);
-            (window as any).menuProductSlider($);
-            (window as any).sliderRefresh($);
+  productLoading = true;
+  productLoadError = false;
 
-            // Detect changes por si necesitas que Angular actualice
-            this.ngZone.run(() => {
-              this.cdRef.detectChanges();
-
-              if (this.product_selected && this.pendingProductScroll) {
-                this.pendingProductScroll = false;
-                sessionStorage.removeItem('scrollToTop');
-
-                requestAnimationFrame(() => {
-                  window.scrollTo(0, 0);
-                });
-              }
-            });
-          }, 300); // 300ms para asegurar que el DOM esté listo
-        });
-      }
-    });
-    
-    this.scrollToCurrent();
-  }
-
-  // ngAfterViewInit(): void {
-  //   this.ngZone.runOutsideAngular(() => {
-  //     setTimeout(() => {
-  //       (window as any).cleanupSliders($);
-  //       (window as any).HOMEINITTEMPLATE($);
-  //       (window as any).productZoom($);
-  //       (window as any).pswp($);
-  //       (window as any).productSlider5items($);
-  //       (window as any).menuProductSlider($);
-  //       (window as any).sliderRefresh($);
-
-  //       // Si necesitas actualizar algo en Angular (por ejemplo, una bandera, vista, etc.)
-  //       this.ngZone.run(() => {
-  //         this.cdRef.detectChanges();
-  //       });
-  //     }, 150);
-  //   });
-  // }
+  private productRequestSubscription?: Subscription;
+  private productGalleryTimer?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
+    // Register the delegated gallery event independently of DOM rendering.
+    (window as any).pswp($);
+
     this.currentUrl = window.location.href; 
     this.showStickyCart = window.scrollY > 600;
     this.checkUserAuthenticationStatus();
@@ -262,11 +215,11 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     this.subscribeToQueryParams();
     this.checkDeviceType();
     this.subscribeToServiceStates();
-    this.inizialiteLoading();
   }
 
   nextSlide() {
-    const track = this.carouselRef.nativeElement;
+    const track = this.carouselRef?.nativeElement;
+    if (!track) return;
     if (this.currentIndex < track.children.length - 1) {
       this.currentIndex++;
       this.scrollToCurrent();
@@ -281,36 +234,13 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   scrollToCurrent() {
-    const track = this.carouselRef.nativeElement;
-    const slide = track.children[this.currentIndex] as HTMLElement;
-    track.style.transform = `translateX(-${slide.offsetLeft}px)`;
-  }
+    const track = this.carouselRef?.nativeElement;
+    if (!track) return;
 
-  inizialiteLoading() {
-    // Subscribe to loader to initialize and cleanup sliders when HTTP calls complete
-    this.subscriptions.add(
-      this.loader.loading$.subscribe((isLoading) => {
-        if (!isLoading) {
-          this.ngZone.runOutsideAngular(() => {
-            setTimeout(() => {
-              // Initialize sliders and templates
-              cleanupHOMEINITTEMPLATE($);
-              cleanupProductZoom($);
-              HOMEINITTEMPLATE($);
-              productZoom($);
-              pswp($);
-              productSlider5items($);
-              menuProductSlider($);
-              sliderRefresh();
-            }, 150);
-          });
-        } else {
-          // Cleanup on loading start
-          cleanupHOMEINITTEMPLATE($);
-          cleanupProductZoom($);
-        }
-      })
-    );
+    const slide = track.children[this.currentIndex] as HTMLElement;
+    if (!slide) return;
+
+    track.style.transform = `translateX(-${slide.offsetLeft}px)`;
   }
 
   private subscribeToServiceStates(): void {
@@ -325,7 +255,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
         }
       })
     );
-    
+
     this.subscriptions.add(
       this.localizationService.locale$.subscribe(locale => {
         const changed = this.locale !== locale;
@@ -409,7 +339,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
         const addresses = resp.address_client || [];
         this.addressManagerService.updateClientAddresses(addresses);
         this.listAddressClients = addresses;
-        
+
         if (this.addressManagerService.checkIfClientAddressExists(addresses)) {
           const defaultAddress = this.addressManagerService.getDefaultAddress(addresses);
           this.addressManagerService.selectAddress(defaultAddress);
@@ -430,7 +360,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
         const addresses = resp.addresses || [];
         this.addressManagerService.updateGuestAddresses(addresses);
         this.listAddressGuest = addresses;
-        
+
         if (this.addressManagerService.checkIfGuestAddressExists(addresses)) {
           const defaultAddress = this.addressManagerService.getDefaultAddress(addresses);
           this.addressManagerService.selectAddress(defaultAddress);
@@ -445,7 +375,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   loadShippingRateWithAddress(address: any, isFallback: boolean = false) {
-    
+
     // Usar el servicio de envío
     this.subscriptions.add(
       this.shippingService.loadShippingRateWithAddress(address, isFallback).subscribe({
@@ -453,7 +383,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
           const rate = res.result?.[0];
           if (rate) {
             this.shippingService.updateShippingRate(rate);
-            
+
             // Actualizar propiedades locales para el template
             this.shippingRate = parseFloat(rate.rate);
             this.fechaEntregaMin = this.formatearFechaEntrega(rate.minDeliveryDate);
@@ -512,20 +442,99 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     this.subscriptions.add(queryParamsSubscription);
   }
 
-  private initLandingProduct() {
-    const productSubscription = this.ecommerceGuestService
-      .showLandingProduct(this.slug, this.discount_id)
-      .subscribe(
-        (resp: any) => {
-          this.handleProductResponse(resp);
-        },
-        (error) => {
-          console.error('Error fetching product: ', error); // Captura errores
-        }
-      );
+  private initLandingProduct(): void {
+    this.productRequestSubscription?.unsubscribe();
+    this.cancelProductGalleryInitialization();
 
-    // Añadir todas las suscripciones al objeto compuesto
-    this.subscriptions.add(productSubscription);
+    if (this.product_selected && !this.productLoading) {
+      cleanupHOMEINITTEMPLATE($);
+      cleanupProductZoom($);
+    }
+
+    this.productLoading = true;
+    this.productLoadError = false;
+    this.currentIndex = 0;
+
+    this.productRequestSubscription = this.ecommerceGuestService
+      .showLandingProduct(this.slug, this.discount_id)
+      .subscribe({
+        next: (resp: any) => {
+          if (!resp || !resp.product) {
+            this.productLoading = false;
+            this.productLoadError = true;
+            return;
+          }
+
+          try {
+            this.handleProductResponse(resp);
+            this.productLoading = false;
+            this.scheduleProductGalleryInitialization();
+          } catch (error) {
+            console.error('Error processing product:', error);
+            this.productLoading = false;
+            this.productLoadError = true;
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching product:', error);
+          this.productLoading = false;
+          this.productLoadError = true;
+        }
+      });
+
+    this.subscriptions.add(this.productRequestSubscription);
+  }
+
+  private cancelProductGalleryInitialization(): void {
+    if (this.productGalleryTimer !== undefined) {
+      clearTimeout(this.productGalleryTimer);
+      this.productGalleryTimer = undefined;
+    }
+  }
+
+  private scheduleProductGalleryInitialization(): void {
+    this.cancelProductGalleryInitialization();
+
+    this.ngZone.runOutsideAngular(() => {
+      this.productGalleryTimer = setTimeout(() => {
+        this.productGalleryTimer = undefined;
+
+        if (
+          this.productLoading ||
+          this.productLoadError ||
+          !this.product_selected
+        ) {
+          return;
+        }
+
+        // Render product content before initializing DOM plugins.
+        this.ngZone.run(() => {
+          this.cdRef.detectChanges();
+        });
+
+        (window as any).cleanupSliders($);
+        (window as any).HOMEINITTEMPLATE($);
+        (window as any).productZoom($);
+        (window as any).productSlider5items($);
+        (window as any).menuProductSlider($);
+        (window as any).sliderRefresh($);
+
+        this.ngZone.run(() => {
+          this.scrollToCurrent();
+
+          if (this.pendingProductScroll) {
+            this.pendingProductScroll = false;
+            sessionStorage.removeItem('scrollToTop');
+            window.scrollTo(0, 0);
+          }
+        });
+      }, 150);
+    });
+  }
+
+  retryProductLoad(): void {
+    this.pendingProductScroll = true;
+    this.initLandingProduct();
   }
 
   getPriceWithDiscount() {
@@ -535,7 +544,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
     // Si hay una variedad seleccionada con precio, usar ese precio
     let productForCalculation = this.product_selected;
-    
+
     if (this.variedad_selected && this.variedad_selected.retail_price) {
       // Crear un objeto temporal con el precio de la variedad
       productForCalculation = {
@@ -550,9 +559,9 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
       productForCalculation, 
       this.SALE_FLASH ? [this.SALE_FLASH] : []
     );
-    
+
     const priceParts = this.priceCalculationService.getPriceParts(finalPrice);
-    
+
     return {
       integerPart: parseInt(priceParts.integer),
       decimalPart: priceParts.decimals,
@@ -577,7 +586,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
     // Si hay una variedad seleccionada con precio, usar ese precio
     let productForCalculation = this.product_selected;
-    
+
     if (this.variedad_selected && this.variedad_selected.retail_price) {
       // Crear un objeto temporal con el precio de la variedad
       productForCalculation = {
@@ -659,7 +668,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     if (this.locale === 'en') {
       return this.product_selected.description_en || this.product_selected.description_es || '';
     }
-    
+
     return this.product_selected.description_es || this.product_selected.description_en || '';
   }
 
@@ -693,11 +702,11 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     this.AVG_REVIEW = resp.AVG_REVIEW;
     this.COUNT_REVIEW = resp.COUNT_REVIEW;
 
-    
+
 
     // �📏 Procesar size guides de Printful
     this.sizeGuides = resp.SIZE_GUIDES || null;
-  
+
     this.processSizeGuides();
 
     if (this.product_selected) {
@@ -728,17 +737,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
         this.lastTrackedProductId = this.product_selected._id;
       }
 
-      this.ngZone.runOutsideAngular(() => {
-        setTimeout(() => {
-          (window as any).cleanupSliders($);
-          (window as any).HOMEINITTEMPLATE($);
-          (window as any).productZoom($);
-          (window as any).pswp($);
-          (window as any).productSlider5items($);
-          (window as any).menuProductSlider($);
-          (window as any).sliderRefresh($);
-        }, 150);
-      });
+
     }
   }
 
@@ -771,7 +770,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
     // Selecciona el array de tallas de acuerdo a la categoría del producto
     const categoryTitle = this.product_selected.categorie?.title?.toLowerCase() || '';
-  
+
     let availableSizes: any = [];
     if (categoryTitle.toLowerCase().includes('t-shirts')) {
       availableSizes = this.availableSizesCamisetas;
@@ -858,7 +857,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     } else if (matchingSaleDetail && !matchingReview) {
       // Si existe sale_detail pero no hay review, mostrar form para agregar una nueva review
       this.viewReview(matchingSaleDetail);
-      
+
     } else {
       // Ni no existe sale_detail y review, entonces no mostrar el form
       // Mostrar reseñas de otros usuarios para el producto seleccionado
@@ -890,7 +889,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   setFirstImage() {
     // Delegar al servicio de imágenes
     this.imageManagerService.setFirstImage();
-    
+
     // Suscribirse a cambios en la imagen actual
     this.subscriptions.add(
       this.imageManagerService.currentImage$.subscribe(image => {
@@ -1020,27 +1019,27 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   selectColor(color: { color: string; imagen: string }) {
-    
-    
+
+
     // Buscar imagen específica en las galerías para este color
     const galeriaConImagen = this.product_selected.galerias?.find(
       (g: any) => g.color === color.color && g.imagen
     );
-    
+
     const imagenFinal = galeriaConImagen?.imagen || color.imagen;
-    
-    
+
+
     // Delegar al servicio especializado
     this.productDisplayService.selectColor({ ...color, imagen: imagenFinal });
     this.imageManagerService.setCurrentImage(imagenFinal);
-    
+
     // Actualizar propiedades locales necesarias para el template
     this.selectedColor = color.color;
     this.firstImage = imagenFinal;
-    
+
     // ✅ Resetear error de color al seleccionar
     this.colorError = false;
-    
+
     // Actualizar variedades basadas en el color seleccionado
     this.updateVariedadesByColor(color.color);
   }
@@ -1048,11 +1047,11 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   private initializeProductServices() {
     // Configurar el producto en el servicio de display
     this.productDisplayService.setProduct(this.product_selected);
-    
+
     // Configurar imágenes
     this.filterUniqueGalerias();
     this.setFirstImage();
-    
+
     // Configurar colores disponibles
     this.setColoresDisponibles();
   }
@@ -1111,8 +1110,8 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   selectedVariedad(variedad: any, index: number) {
-    
-    
+
+
     this.variedad_selected = variedad;
     this.activeIndex = index;
     this.tallaError = false;
@@ -1184,27 +1183,27 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
   onQuantityChange(event: any) {
     const value = Number(event.target.value);
-    
+
     // Validar que sea un número válido y mayor que 0
     if (isNaN(value) || value < 1) {
       this.cantidad = 1;
     } else {
       this.cantidad = Math.floor(value); // Asegurar que sea entero
     }
-    
+
     this.cantidadError = false;
   }
 
   onQuantityBlur(event: any) {
     // Asegurar que nunca esté vacío al perder foco
     const value = Number(event.target.value);
-    
+
     if (isNaN(value) || value < 1 || event.target.value.trim() === '') {
       this.cantidad = 1;
       // Forzar actualización del input
       event.target.value = '1';
     }
-    
+
     this.cantidadError = false;
   }
 
@@ -1217,7 +1216,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     this.colorError = false;
     this.tallaError = false;
     this.cantidadError = false;
-    
+
     // Validaciones básicas
     if (this.cantidad <= 0) {
       this.showError('Debe seleccionar al menos 1 unidad');
@@ -1232,14 +1231,14 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
         this.showError('Por favor seleccione un color');
         return;
       }
-      
+
       // ✅ VALIDACIÓN 2: Talla
       if (!this.variedad_selected) {
         this.tallaError = true;
         this.showError('Por favor seleccione una talla');
         return;
       }
-      
+
       // Validar stock usando el servicio
       if (!this.cartOrchestratorService.validateStockAvailability(
         this.product_selected, 
@@ -1270,7 +1269,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     console.log('🐛 [DEBUG landing-product] SALE_FLASH:', this.SALE_FLASH);
     console.log('🐛 [DEBUG landing-product] product.campaing_discount:', this.product_selected.campaing_discount);
     console.log('🐛 [DEBUG landing-product] Final discountInfo:', discountInfo);
-    
+
     const cartData = this.cartOrchestratorService.buildCartDataForLanding(
       this.product_selected, 
       this.variedad_selected, 
@@ -1416,13 +1415,13 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
 
     // Generar título optimizado
     const optimizedTitle = this.generateOptimizedTitle(product);
-    
+
     // Generar descripción optimizada
     const optimizedDescription = this.generateOptimizedDescription(product);
-    
+
     // Generar keywords específicos
     const productKeywords = this.generateProductKeywords(product);
-    
+
     // Calcular precio para schema
     const productForCalculation = {
       price_usd: product.price_usd,
@@ -1458,11 +1457,11 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   private generateOptimizedTitle(product: any): string {
     const category = product.categorie?.title || '';
     const isHumorousProduct = this.isHumorousProduct(product);
-    
+
     if (isHumorousProduct) {
       return `${product.title} | Funny Programming T-Shirt | Developer Humor`;
     }
-    
+
     const categoryKeywords: { [key: string]: string } = {
       'JavaScript': 'JavaScript Developer',
       'Python': 'Python Programmer', 
@@ -1470,7 +1469,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
       'Frontend': 'Frontend Developer',
       'Backend': 'Backend Developer'
     };
-    
+
     const categoryKeyword = categoryKeywords[category] || 'Developer';
     return `${product.title} | ${categoryKeyword} T-Shirt | Premium Coding Apparel`;
   }
@@ -1483,12 +1482,12 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     const baseDescription = localizedDescription && localizedDescription !== 'Descripción no disponible'
       ? localizedDescription
       : `Premium ${product.title} for developers and programmers.`;
-    
+
     const isHumorous = this.isHumorousProduct(product);
     const suffix = isHumorous 
       ? ' Perfect for developers with a sense of humor and coding enthusiasts who love programming jokes.'
       : ' Ideal for software engineers, programmers, and coding professionals.';
-    
+
     return `${baseDescription}${suffix} Quality developer merchandise designed by programmers for programmers.`;
   }
 
@@ -1502,14 +1501,14 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
       'coding t-shirt',
       'developer gift'
     ];
-    
+
     const category = product.categorie?.title?.toLowerCase() || '';
     const isHumorous = this.isHumorousProduct(product);
-    
+
     if (isHumorous) {
       baseKeywords.push('funny programming', 'coding jokes', 'developer humor', 'programming memes');
     }
-    
+
     // Keywords específicos por categoría
     const categoryKeywords: { [key: string]: string[] } = {
       'javascript': ['javascript shirt', 'js developer', 'node.js apparel'],
@@ -1518,13 +1517,13 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
       'backend': ['backend developer', 'server side', 'api developer'],
       'frontend': ['frontend developer', 'ui developer', 'web developer']
     };
-    
+
     if (categoryKeywords[category]) {
       baseKeywords.push(...categoryKeywords[category]);
     }
-    
+
     baseKeywords.push(`${product.title.toLowerCase()} shirt`);
-    
+
     return baseKeywords.slice(0, 12);
   }
 
@@ -1535,7 +1534,7 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
     const humorKeywords = ['funny', 'joke', 'humor', 'meme', 'lol', 'haha', 'coding life', 'bug', 'debug'];
     const title = product.title?.toLowerCase() || '';
     const description = product.description_es?.toLowerCase() || '';
-    
+
     return humorKeywords.some(keyword => 
       title.includes(keyword) || description.includes(keyword)
     );
@@ -1681,6 +1680,9 @@ export class LandingProductComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngOnDestroy(): void {
+    $(document).off('click.ldGallery', '.prlightbox');
+
+    this.cancelProductGalleryInitialization();
     if (this.subscriptions) {
       this.subscriptions.unsubscribe();
     }

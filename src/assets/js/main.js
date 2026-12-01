@@ -1679,9 +1679,7 @@ function HOMEINITTEMPLATE ($, undefined) {
 
 
 function pswp($) {
-    var $pswp = $('.pswp')[0],
-            image = [],
-            getItems = function() {
+    var getItems = function() {
                 var items = [];
                 $('.lightboximages a').each(function() {
                     var $href = $(this).attr('href'),
@@ -1695,25 +1693,29 @@ function pswp($) {
                 });
                 return items;
             };
-    var items = getItems();
+    $('.prlightbox').off('click.ldGallery');
 
-    $.each(items, function(index, value) {
-        image[index] = new Image();
-
-        image[index].onload = function() {
-            value.w = this.naturalWidth;
-            value.h = this.naturalHeight;
-        };
-
-        image[index].src = value['src'];
-    });
-
-    $('.prlightbox')
-        .off('click.ldGallery')
-        .on('click.ldGallery', function(event) {
+    $(document)
+        .off('click.ldGallery', '.prlightbox')
+        .on('click.ldGallery', '.prlightbox', function(event) {
             event.preventDefault();
 
-            if (!items.length) return;
+            var $pswp = $('.pswp')[0];
+            var items = getItems();
+            var image = [];
+
+            if (!$pswp || !items.length) return;
+
+            $.each(items, function(index, value) {
+                image[index] = new Image();
+
+                image[index].onload = function() {
+                    value.w = this.naturalWidth;
+                    value.h = this.naturalHeight;
+                };
+
+                image[index].src = value.src;
+            });
 
             var currentSrc = $('#zoompro').attr('src');
             var currentIndex = items.findIndex(function(item) {
@@ -2018,9 +2020,14 @@ function productSlider8items() {
 }
 
 function productSlider5items($) {
-    if ($('.product-slider-5items').length) {
-        
-        $('.product-slider-5items').slick({
+    var $sliders = $('.product-slider-5items')
+        .not('.slick-initialized')
+        .filter(function() {
+            return $(this).children().length > 0;
+        });
+
+    if ($sliders.length) {
+        $sliders.slick({
             dots: false,
             infinite: true,
             slidesToShow: 5,
