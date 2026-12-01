@@ -1,16 +1,48 @@
 <!-- <a href="#top" class="back-to-top" id="backto-top"><i class="fal fa-arrow-up"></i></a> -->
-<app-store-loader *ngIf="loader.loading$ | async"></app-store-loader>
 
 <!--Page Wrapper-->
 <div class="page-wrapper" >
 
-  <ng-container *ngIf="ourProducts && ourProducts.length > 0; else emptyState">
-    <!-- End Body Container -->
-    <div id="page-content">
+  <!-- Header -->
+  <app-header></app-header>
+  <!--End Header-->
 
-      <!-- Header -->
-      <app-header></app-header>
-      <!--End Header-->
+  <ng-container *ngIf="homeLoading; else homeLoaded">
+    <div class="home-loading-content" aria-busy="true">
+      <div class="home-hero-skeleton" aria-hidden="true">
+        <div class="home-hero-skeleton-title"></div>
+        <div class="home-hero-skeleton-subtitle"></div>
+        <div class="home-hero-skeleton-button"></div>
+      </div>
+
+      <div class="section container" aria-hidden="true">
+        <app-product-slider-skeleton></app-product-slider-skeleton>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #homeLoaded>
+    <ng-container *ngIf="homeLoadError; else homeProducts">
+      <div class="empty-state-container" role="alert">
+        <div class="empty-state-content">
+          <h2 class="empty-title">
+            {{ locale === 'es'
+              ? 'No hemos podido cargar la tienda'
+              : 'Unable to load the store' }}
+          </h2>
+          <p class="empty-description">
+            {{ locale === 'es'
+              ? 'Inténtalo de nuevo recargando la página.'
+              : 'Please reload the page to try again.' }}
+          </p>
+        </div>
+      </div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #homeProducts>
+  <ng-container *ngIf="ourProducts && ourProducts.length > 0; else emptyState">
+    <div id="page-content">
 
       <!-- Body Container -->
       <ng-container *ngIf="sliders && sliders.length > 0">
@@ -965,6 +997,7 @@
     </div>
   <!-- End Body Container -->
   </ng-container>
+  </ng-template>
 
   <!-- Empty State -->
     <ng-template #emptyState>
