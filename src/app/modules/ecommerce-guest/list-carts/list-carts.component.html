@@ -1,15 +1,26 @@
-<!-- Loading Spinner Elegante -->
-<div *ngIf="loader.loading$ | async" class="loading-spinner d-flex justify-content-center align-items-center" style="min-height: 400px;">
-    <div class="text-center">
-        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-            <span class="sr-only"></span>
-        </div>
-        <h4 class="text-muted mt-3">{{ 'cart.loading' | translate }}</h4>
-    </div>
+<div *ngIf="cartLoading"
+     role="status"
+     aria-busy="true">
+    <span class="sr-only">{{ 'cart.loading' | translate }}</span>
+    <app-cart-skeleton></app-cart-skeleton>
 </div>
 
-<!--  PAGE WRAPPER  -->
-<div class="page-wrapper" *ngIf="!(loader.loading$ | async)">
+<div *ngIf="cartLoadError && !cartLoading"
+     class="text-center py-5"
+     role="alert">
+    <p>{{ locale === 'es'
+        ? 'No hemos podido cargar el carrito.'
+        : 'We could not load your cart.' }}</p>
+
+    <button type="button"
+            class="btn btn-primary"
+            (click)="retryCart()">
+        {{ locale === 'es' ? 'Reintentar' : 'Try again' }}
+    </button>
+</div>
+
+<!-- PAGE WRAPPER -->
+<div class="page-wrapper" *ngIf="!cartLoading && !cartLoadError">
     <!-- BODY CONTAINER -->
     <div id="page-content">
         <!-- PAGE HEADER -->
@@ -138,11 +149,14 @@
 
                                         <div class="ld-cart-item-actions">
                                             <div class="cart-qty d-flex">
-                                                <div class="qtyField ld-cart-quantity">
+                                                <div class="qtyField ld-cart-quantity"
+    [class.ld-quantity-pending]="isCartItemUpdatingQuantity(cart)"
+    [attr.aria-busy]="isCartItemPending(cart)">
 
                                                     <button type="button"
                                                             class="qtyBtn minus"
                                                             [attr.aria-label]="'cart.decrease' | translate"
+                                                            [disabled]="isCartItemPending(cart)"
                                                             (click)="dec(cart); $event.preventDefault()">
                                                         <i class="icon anm anm-minus-r"></i>
                                                     </button>
@@ -150,25 +164,38 @@
                                                     <input class="cart-qty-input qty"
                                                            type="number"
                                                            [attr.aria-label]="'product_detail.quantity' | translate"
-                                                           [(ngModel)]="cart.cantidad"
+                                                           #quantityInput
+                                                           [value]="cart.cantidad"
+                                                           [disabled]="isCartItemPending(cart)"
                                                            min="1"
-                                                           (blur)="validateCartQuantity(cart)" />
+                                                           step="1"
+                                                           (blur)="validateCartQuantity(cart, quantityInput.value); quantityInput.value = cart.cantidad" />
 
                                                     <button type="button"
                                                             class="qtyBtn plus"
                                                             [attr.aria-label]="'cart.increase' | translate"
+                                                            [disabled]="isCartItemPending(cart)"
                                                             (click)="inc(cart); $event.preventDefault()">
                                                         <i class="icon anm anm-plus-r"></i>
                                                     </button>
 
-                                                </div>
+
+    <span *ngIf="isCartItemUpdatingQuantity(cart)"
+          class="ld-quantity-spinner"
+          aria-hidden="true"></span>
+</div>
                                             </div>
 
                                             <button type="button"
-                                                    class="ld-cart-item-remove"
-                                                    (click)="storeRemoveCart(cart)">
-                                                {{ 'cart.remove' | translate }}
-                                            </button>
+        class="ld-cart-item-remove ld-remove-action"
+        [disabled]="isCartItemPending(cart)"
+        [attr.aria-busy]="isCartItemRemoving(cart)"
+        (click)="storeRemoveCart(cart)">
+        <span *ngIf="isCartItemRemoving(cart)"
+              class="ld-remove-spinner"
+              aria-hidden="true"></span>
+        {{ (isCartItemRemoving(cart) ? 'cart.removing' : 'cart.remove') | translate }}
+    </button>
                                         </div>
 
                                     </div>
@@ -270,7 +297,42 @@
                                     <input type="checkbox" value="allen-vela" id="cart-tearm" />
                                     <label for="cart-tearm">Estoy de acuerdo con los términos y condiciones</label>
                                 </div>
-                                <a [routerLink]="dynamicRouter.getRouterLink(['account', 'checkout'])"
+                                <!-- PERF-02.05 - Cart synchronization recovery -->
+                                <div *ngIf="isCartSynchronizationBlocked()"
+                                     class="ld-cart-sync-notice"
+                                     role="status"
+                                     aria-live="polite">
+
+                                    <strong class="ld-cart-sync-title">
+                                        {{ 'cart.synchronization.title' | translate }}
+                                    </strong>
+
+                                    <p class="ld-cart-sync-description">
+                                        {{ 'cart.synchronization.description' | translate }}
+                                    </p>
+
+                                    <button type="button"
+                                            class="ld-cart-sync-retry"
+                                            (click)="recoverCartSynchronization()"
+                                            [disabled]="isCartRecovering()"
+                                            [attr.aria-busy]="isCartRecovering()">
+
+                                        <span *ngIf="isCartRecovering()"
+                                              class="ld-coupon-spinner"
+                                              aria-hidden="true"></span>
+
+                                        {{ (isCartRecovering()
+                                            ? 'cart.synchronization.recovering'
+                                            : 'cart.synchronization.retry') | translate }}
+                                    </button>
+                                </div>
+
+                                <a [routerLink]="isCheckoutBlocked()
+                                       ? null
+                                       : dynamicRouter.getRouterLink(['account', 'checkout'])"
+                                   [attr.aria-disabled]="isCheckoutBlocked()"
+                                   [attr.tabindex]="isCheckoutBlocked() ? -1 : null"
+                                   [class.ld-checkout-disabled]="isCheckoutBlocked()"
                                    id="cartCheckout"
                                    class="ld-cart-checkout">
                                     {{ 'cart.checkout' | translate }}
@@ -350,10 +412,13 @@
                                         </div>
                                         <button type="button"
                                                 (click)="removeCupon()"
+                                                [disabled]="isCouponOperationBlocked()"
+                                                [attr.aria-busy]="isCouponRemoving()"
                                                 class="ld-coupon-remove"
                                                 [title]="'cart.coupon.remove_title' | translate">
-                                            <i class="icon anm anm-times-circle me-2"></i>
-                                            <span >{{ 'cart.coupon.remove' | translate }}</span>
+                                            <i *ngIf="!isCouponRemoving()" class="icon anm anm-times-circle me-2"></i>
+                                            <span *ngIf="isCouponRemoving()" class="ld-coupon-spinner" aria-hidden="true"></span>
+                                            <span>{{ (isCouponRemoving() ? 'cart.coupon.removing' : 'cart.coupon.remove') | translate }}</span>
                                         </button>
                                     </div>
 
@@ -373,15 +438,17 @@
                                                        maxlength="20"
                                                        autocomplete="off"
                                                        required
-                                                       [disabled]="isGuestUser()" />
+                                                       [disabled]="isGuestUser() || isCouponOperationBlocked()" />
                                                 <button type="button"
                                                         class="ld-coupon-apply"
 
                                                         (click)="applyCupon()"
-                                                        [disabled]="isGuestUser() || !codeCupon || codeCupon.trim() === ''"
+                                                        [disabled]="isGuestUser() || isCouponOperationBlocked() || !codeCupon || codeCupon.trim() === ''"
+                                                        [attr.aria-busy]="isCouponApplying()"
                                                         [title]="(isGuestUser() ? 'cart.coupon.login_required' : 'cart.coupon.apply_title') | translate">
-                                                    <i class="icon anm anm-check-cil me-2"></i>
-                                                    <span>{{ 'cart.coupon.apply' | translate }}</span>
+                                                    <i *ngIf="!isCouponApplying()" class="icon anm anm-check-cil me-2"></i>
+                                                    <span *ngIf="isCouponApplying()" class="ld-coupon-spinner" aria-hidden="true"></span>
+                                                    <span>{{ (isCouponApplying() ? 'cart.coupon.applying' : 'cart.coupon.apply') | translate }}</span>
                                                 </button>
                                             </div>
 
@@ -475,17 +542,17 @@
                             </div>
 
                             <div class="ld-cart-recommendations-nav"
-                                 *ngIf="recommendationsTrack.scrollWidth > recommendationsTrack.clientWidth + 1">
+                                 *ngIf="recommendationsHasOverflow">
 
                                 <button type="button"
-                                        [disabled]="recommendationsTrack.scrollLeft <= 1"
+                                        [disabled]="recommendationsAtStart"
                                         [attr.aria-label]="'cart.recommendations.previous' | translate"
                                         (click)="scrollRecommendations(recommendationsTrack, -1)">
                                     <i class="icon anm anm-angle-left-l" aria-hidden="true"></i>
                                 </button>
 
                                 <button type="button"
-                                        [disabled]="isRecommendationsEnd(recommendationsTrack)"
+                                        [disabled]="recommendationsAtEnd"
                                         [attr.aria-label]="'cart.recommendations.next' | translate"
                                         (click)="scrollRecommendations(recommendationsTrack, 1)">
                                     <i class="icon anm anm-angle-right-l" aria-hidden="true"></i>
@@ -535,20 +602,20 @@
                         </div>
 
                         <div class="ld-cart-recommendations-progress"
-                             *ngIf="recommendationsTrack.scrollWidth > recommendationsTrack.clientWidth + 1">
+                             *ngIf="recommendationsHasOverflow">
 
                             <span class="ld-cart-recommendations-indicator"
                                   aria-hidden="true"
-                                  [style.width.%]="getRecommendationIndicatorWidth(recommendationsTrack)"
-                                  [style.left.%]="getRecommendationProgress(recommendationsTrack)">
+                                  [style.width.%]="recommendationsIndicatorWidth"
+                                  [style.left.%]="recommendationsProgress">
                             </span>
 
                             <input type="range"
                                    class="ld-cart-recommendations-range"
                                    min="0"
                                    step="1"
-                                   [max]="recommendationsTrack.scrollWidth - recommendationsTrack.clientWidth"
-                                   [value]="recommendationsTrack.scrollLeft"
+                                   [max]="recommendationsMaxScroll"
+                                   [value]="recommendationsScrollLeft"
                                    [attr.aria-label]="'cart.recommendations.scroll' | translate"
                                    (input)="setRecommendationsScroll(recommendationsTrack, $event)">
                         </div>
@@ -627,7 +694,12 @@
             </strong>
         </div>
 
-        <a [routerLink]="dynamicRouter.getRouterLink(['account', 'checkout'])"
+        <a [routerLink]="isCheckoutBlocked()
+                                       ? null
+                                       : dynamicRouter.getRouterLink(['account', 'checkout'])"
+                                   [attr.aria-disabled]="isCheckoutBlocked()"
+                                   [attr.tabindex]="isCheckoutBlocked() ? -1 : null"
+                                   [class.ld-checkout-disabled]="isCheckoutBlocked()"
            class="ld-cart-sticky-button">
             {{ 'cart.checkout' | translate }}
         </a>

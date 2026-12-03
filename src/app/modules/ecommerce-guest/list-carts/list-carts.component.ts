@@ -1,11 +1,11 @@
 import { TranslateService } from '@ngx-translate/core';
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ElementRef, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
 import { CartService } from '../_service/cart.service';
 import { SubscriptionService } from 'src/app/services/subscription.service';
 import { URL_FRONTEND } from 'src/app/config/config';
 import { AuthService } from '../../auth-profile/_services/auth.service';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, finalize, switchMap, EMPTY } from 'rxjs';
 import { EcommerceGuestService } from '../_service/ecommerce-guest.service';
 import { WishlistService } from '../_service/wishlist.service';
 import { SeoService } from 'src/app/services/seo.service';
@@ -49,6 +49,48 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   couponErrorMessage: string = '';
   showCouponError: boolean = false;
   loading: boolean = false;
+  cartLoading = true;
+  cartLoadError = false;
+
+  recommendationsHasOverflow = false;
+  recommendationsAtStart = true;
+  recommendationsAtEnd = true;
+  recommendationsIndicatorWidth = 100;
+  recommendationsProgress = 0;
+  recommendationsMaxScroll = 0;
+  recommendationsScrollLeft = 0;
+
+  private recommendationsElement?: HTMLElement;
+  private recommendationsObserver?: ResizeObserver;
+  private recommendationsFrame?: number;
+  private cartUITimer?: ReturnType<typeof setTimeout>;
+
+  @ViewChild('recommendationsTrack')
+  set recommendationsTrackRef(ref: ElementRef<HTMLElement> | undefined) {
+    this.cleanupRecommendationsObserver();
+
+    this.recommendationsElement = ref?.nativeElement;
+
+    if (!this.recommendationsElement) return;
+
+    this.ngZone.runOutsideAngular(() => {
+      if (typeof ResizeObserver !== 'undefined') {
+        this.recommendationsObserver = new ResizeObserver(() => {
+          this.scheduleRecommendationsUpdate();
+        });
+
+        this.recommendationsObserver.observe(this.recommendationsElement!);
+      }
+
+      this.scheduleRecommendationsUpdate();
+    });
+  }
+
+  get locale(): string {
+    return (this.translate.currentLang || this.translate.defaultLang || 'es')
+      .toLowerCase()
+      .split(/[-_]/)[0];
+  }
   currentUser: any = null;
   slug: string | null = null;
   product_selected: any = null;
@@ -71,6 +113,7 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(
     private translate: TranslateService,
+    private ngZone: NgZone,
     private router: Router,
     public ecommerceGuestService: EcommerceGuestService,
     private cartService: CartService,
@@ -93,29 +136,38 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.setupSEO();
     this.checkUserAuthenticationStatus();
     this.getCarts();
-    this.inizializeLoader();
     this.checkDeviceType();
     this.subscribeToWishlistData();
    
   }
 
-  inizializeLoader() {
-    // Subscribe to loader to initialize carousel after content loads
-    this.subscriptions.add(
-      this.loader.loading$.subscribe(isLoading => {
-        if (!isLoading) {
-          setTimeout(() => {
-            HOMEINITTEMPLATE($);
-            
-            collectionSlider4items($);
-          }, 150);
-        } else {
-          cleanupSliders($);
-          cleanupHOMEINITTEMPLATE($);
-          collectionSlider4items($);
+  private cancelCartUIInitialization(): void {
+    if (this.cartUITimer !== undefined) {
+      clearTimeout(this.cartUITimer);
+      this.cartUITimer = undefined;
+    }
+  }
+
+  private scheduleCartUIInitialization(): void {
+    this.cancelCartUIInitialization();
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    this.ngZone.runOutsideAngular(() => {
+      this.cartUITimer = setTimeout(() => {
+        this.cartUITimer = undefined;
+
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
         }
-      })
-    );
+
+        if (this.cartLoading || this.cartLoadError) return;
+
+        HOMEINITTEMPLATE($);
+        collectionSlider4items($);
+      }, 150);
+    });
   }
 
   navigateToProduct(slug: string, discountId?: string) {
@@ -142,30 +194,74 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private cartLoadRequest?: Subscription;
+  private relatedProductsRequest?: Subscription;
+  private observedCartSessionVersion?: number;
+
   private checkUserAuthenticationStatus(): void {
     this.subscriptions.add(
       combineLatest([
         this.authService.user,
         this.authService.userGuest
       ]).subscribe(([user, userGuest]) => {
+        const sessionVersion =
+          this.cartService.getCartSessionVersion();
+
+        const previousVersion =
+          this.observedCartSessionVersion;
+
         this.currentUser = user || userGuest;
+        this.observedCartSessionVersion = sessionVersion;
+
+        if (
+          previousVersion !== undefined &&
+          previousVersion !== sessionVersion
+        ) {
+          this.cartLoadRequest?.unsubscribe();
+          this.relatedProductsRequest?.unsubscribe();
+          this.cancelCartUIInitialization();
+
+          this.codeCupon = '';
+          this.showCouponError = false;
+          this.couponErrorMessage = '';
+
+          this.interest_products = [];
+          this.related_products = [];
+
+          this.sotoreCarts();
+        }
       })
     );
   }
 
-  private getCarts(): void{
-    if (this.currentUser) {
+  private getCarts(): void {
+    this.subscriptions.add(
       this.cartService.currenteDataCart$.subscribe((resp: any) => {
         this.listCarts = resp;
-        
-        
-         this.showRelatedProducts();
-        // Procesar precios con descuento para cada item del carrito
+
+        this.showRelatedProducts();
         this.processCartPrices();
         this.updateTotalCarts();
-      });
-    } 
+      })
+    );
+
+    if (this.currentUser) {
+      this.sotoreCarts();
+    } else {
+      this.cartLoading = false;
+    }
+  }
+
+  retryCart(): void {
+    this.cartLoading = true;
+    this.cartLoadError = false;
     this.sotoreCarts();
+  }
+
+  private handleCartLoadError(error: any): void {
+    console.error('Error loading cart:', error);
+    this.cartLoadError = true;
+    this.cartLoading = false;
   }
 
   updateCartPrices(): void {
@@ -304,10 +400,20 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
     // type_campaign: 1=Campaign Discount, 2=Flash Sale, 3=Cupón
     if (cart.type_campaign === 3) {
       return this.translate.instant('cart.messages.coupon_label', {code: cart.code_cupon || ''});
-    } else if (cart.type_campaign === 2) {
-      return 'Flash Sale';
-    } else if (cart.type_campaign === 1) {
-      return 'Campaign Discount';
+    } else if (cart.type_campaign === 2 || cart.type_campaign === 1) {
+      const prefix = cart.type_campaign === 2 ? 'flash' : 'campaign';
+      const percent = Number(cart.discount);
+
+      const isPercentage = Number(cart.type_discount) === 1
+        && Number.isFinite(percent)
+        && percent > 0
+        && percent <= 100;
+
+      const key = isPercentage
+        ? prefix + '_percent_label'
+        : prefix + '_label';
+
+      return this.translate.instant('cart.messages.' + key, { percent });
     }
     
     // ⚠️ FALLBACK ELIMINADO - code_discount por sí solo NO define el tipo
@@ -425,8 +531,21 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   public sotoreCarts() {
+    this.cartLoadRequest?.unsubscribe();
+    this.cancelCartUIInitialization();
+
+    this.cartLoadError = false;
+
+    if (!this.currentUser) {
+      this.cartLoading = false;
+      return;
+    }
+
+    this.cartLoading = true;
+
     this.cartService.resetCart();
-    if (this.currentUser && !this.currentUser.email) {
+
+    if (!this.currentUser.email) {
       this.listCartsLocalStorage();
     } else {
       this.listCartsDatabase();
@@ -434,21 +553,83 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private listCartsDatabase(): void {
-    this.cartService.listCarts(this.currentUser._id).subscribe((resp: any) => {
-      resp.carts.forEach((cart: any) => {
-        this.cartService.changeCart(cart);
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    this.cartLoadRequest?.unsubscribe();
+
+    this.cartLoadRequest =
+      this.cartService.listCarts(this.currentUser._id).subscribe({
+        next: (resp: any) => {
+          if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+            return;
+          }
+
+          if (!Array.isArray(resp?.carts)) {
+            this.handleCartLoadError(
+              new Error('Invalid cart response')
+            );
+            return;
+          }
+
+          resp.carts.forEach((cart: any) => {
+            this.cartService.changeCart(cart);
+          });
+          this.trackViewCart(resp.carts);
+          this.cartLoadError = false;
+          this.cartLoading = false;
+          this.scheduleCartUIInitialization();
+        },
+        error: (error) => {
+          if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+            return;
+          }
+
+          this.handleCartLoadError(error);
+        }
       });
-      this.trackViewCart(resp.carts);
-    });
+
+    this.subscriptions.add(this.cartLoadRequest);
   }
 
   private listCartsLocalStorage(): void {
-    this.cartService.listCartsCache("guest").subscribe((resp: any) => {
-      resp.carts.forEach((cart: any) => {
-        this.cartService.changeCart(cart);
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    this.cartLoadRequest?.unsubscribe();
+
+    this.cartLoadRequest =
+      this.cartService.listCartsCache("guest").subscribe({
+        next: (resp: any) => {
+          if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+            return;
+          }
+
+          if (!Array.isArray(resp?.carts)) {
+            this.handleCartLoadError(
+              new Error('Invalid cart response')
+            );
+            return;
+          }
+
+          resp.carts.forEach((cart: any) => {
+            this.cartService.changeCart(cart);
+          });
+          this.trackViewCart(resp.carts);
+          this.cartLoadError = false;
+          this.cartLoading = false;
+          this.scheduleCartUIInitialization();
+        },
+        error: (error) => {
+          if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+            return;
+          }
+
+          this.handleCartLoadError(error);
+        }
       });
-      this.trackViewCart(resp.carts);
-    });
+
+    this.subscriptions.add(this.cartLoadRequest);
   }
 
   /**
@@ -471,28 +652,55 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
       carts.reduce((sum: number, cart: any) => sum + (this.getFinalUnitPrice(cart) * cart.cantidad), 0).toFixed(2)
     );
 
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
     this.analyticsService.whenReady().then(() => {
+      if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+        return;
+      }
+
+      if (this.subscriptions.closed) {
+        return;
+      }
+
       this.analyticsService.trackViewCart(value, items);
     });
   }
 
   private showRelatedProducts() {
+    this.relatedProductsRequest?.unsubscribe();
+
     if (this.listCarts.length === 0) return;
-  
-    const firstProductSlug = this.listCarts[0]?.product?.slug;
+
+    const firstProductSlug =
+      this.listCarts[0]?.product?.slug;
+
+    if (!firstProductSlug) return;
+
     this.slug = firstProductSlug;
-    
-    const LandingSubscriptions = this.ecommerceGuestService.showLandingProduct(this.slug).subscribe(
-      (resp:any) => {
-        this.handleProductResponse(resp);
-        // Reprocesar precios después de obtener productos relacionados
-        this.processCartPrices();
-        this.updateTotalCarts();
-        //  setTimeout(() => {
-        //    HOMEINITTEMPLATE($);
-        //  }, 150);
-      }); 
-    this.subscriptions.add(LandingSubscriptions);
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    this.relatedProductsRequest =
+      this.ecommerceGuestService
+        .showLandingProduct(firstProductSlug)
+        .subscribe((resp: any) => {
+          if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+            return;
+          }
+
+          if (this.listCarts[0]?.product?.slug !== firstProductSlug) {
+            return;
+          }
+
+          this.handleProductResponse(resp);
+          this.processCartPrices();
+          this.updateTotalCarts();
+        });
+
+    this.subscriptions.add(this.relatedProductsRequest);
   }
 
 
@@ -527,7 +735,52 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Native recommendations scroll indicator.
   onRecommendationsScroll(): void {
-    // Angular refreshes the indicator bindings on scroll.
+    this.scheduleRecommendationsUpdate();
+  }
+
+  private scheduleRecommendationsUpdate(): void {
+    if (this.recommendationsFrame !== undefined) return;
+
+    this.ngZone.runOutsideAngular(() => {
+      this.recommendationsFrame = requestAnimationFrame(() => {
+        this.recommendationsFrame = undefined;
+
+        const track = this.recommendationsElement;
+        if (!track) return;
+
+        const maxScroll = Math.max(
+          0, track.scrollWidth - track.clientWidth
+        );
+
+        const scrollLeft = Math.max(
+          0, Math.min(track.scrollLeft, maxScroll)
+        );
+
+        this.ngZone.run(() => {
+          this.recommendationsHasOverflow = maxScroll > 1;
+          this.recommendationsAtStart = scrollLeft <= 1;
+          this.recommendationsAtEnd = this.isRecommendationsEnd(track);
+          this.recommendationsIndicatorWidth =
+            this.getRecommendationIndicatorWidth(track);
+          this.recommendationsProgress =
+            this.getRecommendationProgress(track);
+          this.recommendationsMaxScroll = maxScroll;
+          this.recommendationsScrollLeft = scrollLeft;
+        });
+      });
+    });
+  }
+
+  private cleanupRecommendationsObserver(): void {
+    this.recommendationsObserver?.disconnect();
+    this.recommendationsObserver = undefined;
+
+    if (this.recommendationsFrame !== undefined) {
+      cancelAnimationFrame(this.recommendationsFrame);
+      this.recommendationsFrame = undefined;
+    }
+
+    this.recommendationsElement = undefined;
   }
 
   getRecommendationIndicatorWidth(track: HTMLElement): number {
@@ -677,119 +930,183 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   //   }
   // } 
 
+  isCartItemPending(cart: any): boolean {
+    return this.cartService.isCartItemPending(cart._id);
+  }
+
   changeQuantity(cart: any, increment: boolean): void {
-    const quantityChange = increment ? 1 : -1;
-    let newQty = Number(cart.cantidad) + quantityChange;
+    if (this.isCartItemPending(cart)) return;
+
+    const newQty = Number(cart.cantidad) + (increment ? 1 : -1);
 
     if (newQty < 1) {
       alertDanger(this.translate.instant('cart.messages.minimum'));
       return;
     }
 
-    cart.cantidad = newQty;
-    this.updateCartItem(cart);
+    this.updateCartItem(cart, newQty);
   }
 
-  validateCartQuantity(cart: any): void {
-    let newQty = Number(cart.cantidad);
+  validateCartQuantity(cart: any, value: string): void {
+    if (this.isCartItemPending(cart)) return;
 
-    if (isNaN(newQty) || newQty < 1) {
+    let newQty = Number(value);
+
+    if (!Number.isSafeInteger(newQty) || newQty < 1) {
       newQty = 1;
       alertDanger(this.translate.instant('cart.messages.minimum'));
     }
 
-    cart.cantidad = newQty;
-    this.updateCartItem(cart);
+    if (newQty === Number(cart.cantidad)) return;
+
+    this.updateCartItem(cart, newQty);
   }
 
-  // validateCartQuantity(cart: any) {
-  //   if(cart.cantidad < 1) cart.cantidad = 1;
-  //   cart.subtotal = parseFloat((cart.price_unitario * cart.cantidad).toFixed(2));
-  //   cart.total = parseFloat((cart.price_unitario * cart.cantidad).toFixed(2));
-  // }
+  private updateCartItem(cart: any, newQty: number): void {
+    if (!this.currentUser) return;
+    if (!Number.isSafeInteger(newQty) || newQty < 1) return;
 
-  private updateCartItem(cart: any): void {
-    // Actualizar con precio final (con descuento si aplica)
+    const cartId = cart._id;
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    if (!this.cartService.beginCartItemOperation(cartId)) return;
+
     const finalUnitPrice = this.getFinalUnitPrice(cart);
-    cart.subtotal = parseFloat((finalUnitPrice * cart.cantidad).toFixed(2));
-    cart.total = parseFloat((finalUnitPrice * cart.cantidad).toFixed(2));
-    
-    // Actualizar también los campos de precio final
-    cart.finalUnitPrice = finalUnitPrice;
-    cart.finalSubtotal = cart.subtotal;
-    cart.finalTotal = cart.total;
+    const total = parseFloat((finalUnitPrice * newQty).toFixed(2));
 
     const cartData = {
-      _id: cart._id,
-      cantidad: cart.cantidad,
-      subtotal: cart.subtotal,
-      total: cart.total,
+      _id: cartId,
+      cantidad: newQty,
+      subtotal: total,
+      total: total,
       variedad: cart.variedad ? cart.variedad.id : null,
       product: cart.product._id,
     };
 
-    if (this.currentUser && !this.currentUser.email) {
-      this.updateGuestCart(cartData);
-    } else {
-      this.updateUserCart(cartData);
-    }
-  }
+    const request$ = !this.currentUser.email
+      ? this.cartService.updateCartCache(cartData)
+      : this.cartService.updateCart(cartData);
 
-  // Actualizar carrito del usuario autenticado
-  private updateUserCart(cartData: any): void {
-    
-    this.cartService.updateCart(cartData).subscribe((resp: any) => {
-      
-      if (resp.message === 403) {
-        alertDanger(resp.message_text);
-        return;
+    request$.pipe(
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        this.cartService.endCartItemOperation(cartId);
+      })
+    ).subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (resp.message === 403) {
+          alertDanger(resp.message_text);
+          return;
+        }
+
+        const currentCart = this.cartService.cart.getValue()
+          .find(item => String(item._id) === String(cartId));
+
+        if (!currentCart) return;
+
+        this.cartService.changeCart({
+          ...currentCart,
+          cantidad: newQty,
+          subtotal: total,
+          total: total,
+          finalUnitPrice: finalUnitPrice,
+          finalSubtotal: total,
+          finalTotal: total
+        });
+
+        alertSuccess(resp.message_text);
+        this.updateTotalCarts();
+      },
+      error: (error: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        console.error('Error updating cart quantity:', error);
+
+        alertDanger(
+          this.translate.currentLang === 'es'
+            ? 'No hemos podido actualizar la cantidad.'
+            : 'We could not update the quantity.'
+        );
       }
-      alertSuccess(resp.message_text);
-      this.updateTotalCarts();
     });
   }
 
-  // Actualizar carrito del usuario invitado
-  private updateGuestCart(cartData: any): void {
-    
-    this.cartService.updateCartCache(cartData).subscribe((resp: any) => {
-      if (resp.message === 403) {
-        alertDanger(resp.message_text);
-        return;
+  isCartItemRemoving(cart: any): boolean {
+    return this.cartService.isCartItemRemoving(cart._id);
+  }
+
+  isCartItemUpdatingQuantity(cart: any): boolean {
+    return this.cartService.isCartItemUpdatingQuantity(cart._id);
+  }
+
+  public storeRemoveCart(cart: any): void {
+    if (!this.currentUser) return;
+
+    const cartId = cart._id;
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    if (!this.cartService.beginCartItemOperation(cartId, 'remove')) return;
+
+    const request$ = !this.currentUser.email
+      ? this.cartService.deleteCartCache(cartId)
+      : this.cartService.deleteCart(cartId);
+
+    request$.pipe(
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        this.cartService.endCartItemOperation(cartId);
+      })
+    ).subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (resp?.message === 403) {
+          alertDanger(resp.message_text);
+          return;
+        }
+
+        this.cartService.removeItemCart(cart);
+        this.updateTotalCarts();
+      },
+      error: (error: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        console.error('Error removing cart item:', error);
+
+        alertDanger(
+          this.locale === 'es'
+            ? 'No hemos podido eliminar el producto.'
+            : 'We could not remove the product.'
+        );
       }
-      alertSuccess(resp.message_text);
-      this.updateTotalCarts();
-    });
-  }
-
-  public storeRemoveCart(cart: any) {
-    if( this.currentUser && !this.currentUser.email) {
-      this.removeCartLocalStorage(cart);
-      setTimeout(() => {
-        this.showRelatedProducts();
-      }, 350);
-      
-    } else {
-      this.removeCartDatabase(cart);
-      setTimeout(() => {
-        this.showRelatedProducts();
-      }, 350);
-    }
-  }
-
-  removeCartLocalStorage(cart: any): void {
-    this.cartService.deleteCartCache(cart._id).subscribe(() => {
-      this.cartService.removeItemCart(cart);
-    });
-  }
-
-  removeCartDatabase(cart: any): void {
-    this.cartService.deleteCart(cart._id).subscribe(() => {
-      this.cartService.removeItemCart(cart);
     });
   }
 
   storeClearCart(): void {
+    if (this.isCheckoutBlocked()) {
+      return;
+    }
+
     if (this.currentUser && !this.currentUser.email) {
       this.clearCartsCache();  // Limpiar carrito para invitados
     } else if (this.currentUser && this.currentUser._id) {
@@ -800,6 +1117,10 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   
   clearCartsCache(): void {
+    if (this.isCheckoutBlocked()) {
+      return;
+    }
+
     const isGuest = "Guest";  // O alguna otra lógica para obtener el identificador de invitados
     this.cartService.deleteAllCartCache(isGuest).subscribe((resp: any) => {
       this.listCarts = [];  // Limpiar la lista de artículos localmente
@@ -810,6 +1131,10 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   clearCartsDatabase(): void {
+    if (this.isCheckoutBlocked()) {
+      return;
+    }
+
     if (!this.currentUser || !this.currentUser._id) {
       console.error("Error: Intentando acceder a la base de datos sin un usuario autenticado.");
       return;
@@ -931,7 +1256,115 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
     return productsWithCampaign.length > 0;
   }
   
+  isCouponApplying(): boolean {
+    return this.cartService.isCouponApplying();
+  }
+
+  isCouponRemoving(): boolean {
+    return this.cartService.isCouponRemoving();
+  }
+
+  isCouponOperationBlocked(): boolean {
+    return this.cartService.isCartSynchronizationBlocked() ||
+      this.cartService.isCartOperationPending() ||
+      this.cartService.hasPendingCartItems();
+  }
+
+  isCartSynchronizationBlocked(): boolean {
+    return this.cartService.isCartSynchronizationBlocked();
+  }
+
+  isCheckoutBlocked(): boolean {
+    return this.isCouponOperationBlocked();
+  }
+
+  isCartRecovering(): boolean {
+    return this.cartService.isCartRecovering();
+  }
+
+  recoverCartSynchronization(): void {
+    const userId = this.currentUser?._id;
+
+    if (!userId || this.isGuestUser()) {
+      return;
+    }
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    if (!this.cartService.beginCartRecovery()) {
+      return;
+    }
+
+    const request = this.cartService.listCarts(userId).pipe(
+      finalize(() => {
+        if (this.cartService.isCurrentCartSession(sessionVersion)) {
+          this.cartService.failCartRecovery();
+        }
+      })
+    ).subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) {
+          return;
+        }
+
+        if (!Array.isArray(resp?.carts)) {
+          alertDanger(this.locale === 'es'
+            ? 'No se pudo actualizar el carrito.'
+            : 'Could not refresh the cart.');
+          return;
+        }
+
+        this.cartService.completeCartRecovery(resp.carts);
+
+        this.codeCupon = '';
+        this.showCouponError = false;
+        this.couponErrorMessage = '';
+
+        alertSuccess(this.locale === 'es'
+          ? 'Carrito actualizado correctamente.'
+          : 'Cart updated successfully.');
+      },
+      error: (error) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        console.error('Cart synchronization failed', error);
+
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) {
+          return;
+        }
+
+        alertDanger(this.locale === 'es'
+          ? 'No se pudo actualizar el carrito. Inténtalo de nuevo.'
+          : 'Could not refresh the cart. Please try again.');
+      }
+    });
+
+    this.subscriptions.add(request);
+  }
+
   applyCupon(): void {
+    if (!this.currentUser?._id || this.isGuestUser()) {
+      return;
+    }
+
+    if (
+      this.cartService.isCartOperationPending() ||
+      this.cartService.hasPendingCartItems()
+    ) {
+      return;
+    }
+
     // Validar que se haya ingresado un código
     if (!this.codeCupon || this.codeCupon.trim() === '') {
       alertDanger(this.translate.instant('cart.messages.code_required'));
@@ -983,52 +1416,137 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
       user_id: this.currentUser._id,
     };
 
-    this.cartService.apllyCupon(data).subscribe((resp: any) => {
-      if (resp.message === 403) {
-        this.showCouponErrorMessage(resp.message_text);
-      } else {
-        // 🔄 RECARGAR CARRITO Y VALIDAR SI HUBO CAMBIOS REALES
-        this.cartService.listCarts(this.currentUser._id).subscribe((reloadResp: any) => {
-          // Actualizar el estado del carrito
-          reloadResp.carts.forEach((cart: any) => {
-            this.cartService.changeCart(cart);
-          });
+    const submittedCode = this.codeCupon;
+    const userId = this.currentUser._id;
 
-          // 🔍 COMPARAR ESTADO ANTES Y DESPUÉS
-          const cartStateAfterCoupon = this.listCarts.map(cart => ({
-            id: cart._id,
-            productId: cart.product._id,
-            discount: cart.discount,
-            code_cupon: cart.code_cupon,
-            finalPrice: this.getFinalUnitPrice(cart)
-          }));
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
 
-          // Verificar si ALGÚN producto recibió el cupón (comparación case-insensitive)
-          const productsWithNewCoupon = cartStateAfterCoupon.filter(afterCart => {
-            const beforeCart = cartStateBeforeCoupon.find(b => b.id === afterCart.id);
-            return afterCart.code_cupon && 
-                   this.codeCupon &&
-                   afterCart.code_cupon.toLowerCase() === this.codeCupon.toLowerCase() && 
-                   (!beforeCart?.code_cupon || (this.codeCupon && beforeCart.code_cupon.toLowerCase() !== this.codeCupon.toLowerCase()));
-          });
+    if (!this.cartService.beginCartOperation('applyCoupon')) {
+      return;
+    }
 
-          if (productsWithNewCoupon.length === 0) {
-            // ❌ EL CUPÓN NO SE APLICÓ A NINGÚN PRODUCTO
-            alertDanger(this.translate.instant('cart.messages.not_applicable'));
-          } else {
-            // ✅ EL CUPÓN SE APLICÓ EXITOSAMENTE
-            if (campaignCount > 0 && eligibleCount > 0) {
-              alertSuccess(this.translate.instant('cart.messages.applied_selective', {code: normalizedCoupon, count: productsWithNewCoupon.length}));
-            } else {
-              alertSuccess(this.translate.instant('cart.messages.applied', {code: normalizedCoupon, count: productsWithNewCoupon.length}));
-            }
+    this.showCouponError = false;
+    this.couponErrorMessage = '';
+
+    let mutationAccepted = false;
+    let transactionResolved = false;
+
+    const request = this.cartService.apllyCupon(data).pipe(
+      switchMap((resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return EMPTY;
+        }
+
+        if (resp?.message === 403) {
+          transactionResolved = true;
+          this.showCouponErrorMessage(resp.message_text);
+          return EMPTY;
+        }
+
+        if (!resp) {
+          throw new Error('Invalid coupon response');
+        }
+
+        mutationAccepted = true;
+        return this.cartService.listCarts(userId);
+      }),
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (
+          !transactionResolved &&
+          this.currentUser?._id === userId &&
+          !this.isGuestUser()
+        ) {
+          this.cartService.markCartOutOfSync();
+        }
+
+        this.cartService.endCartOperation();
+      })
+    ).subscribe({
+      next: (reloadResp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) {
+          return;
+        }
+
+        if (!Array.isArray(reloadResp?.carts)) {
+          this.cartService.markCartOutOfSync();
+          alertDanger(this.locale === 'es'
+            ? 'No se pudo actualizar el carrito. Recarga la página.'
+            : 'Could not refresh the cart. Reload the page.');
+          return;
+        }
+
+        this.cartService.replaceCart(reloadResp.carts);
+        transactionResolved = true;
+
+        const productsWithNewCoupon = reloadResp.carts.filter(
+          (cart: any) => {
+            const beforeCart = cartStateBeforeCoupon.find(
+              before => before.id === cart._id
+            );
+
+            return cart.code_cupon &&
+              cart.code_cupon.toLowerCase() ===
+                submittedCode.toLowerCase() &&
+              (!beforeCart?.code_cupon ||
+                beforeCart.code_cupon.toLowerCase() !==
+                  submittedCode.toLowerCase());
           }
+        );
 
-          // Limpiar el input después de procesar
-          this.codeCupon = '';
-        });
+        if (productsWithNewCoupon.length === 0) {
+          alertDanger(
+            this.translate.instant('cart.messages.not_applicable')
+          );
+        } else {
+          const messageKey = campaignCount > 0 && eligibleCount > 0
+            ? 'cart.messages.applied_selective'
+            : 'cart.messages.applied';
+
+          alertSuccess(this.translate.instant(messageKey, {
+            code: normalizedCoupon,
+            count: productsWithNewCoupon.length
+          }));
+        }
+
+        this.codeCupon = '';
+      },
+      error: (error) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        console.error('Coupon application failed', error);
+
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) return;
+
+        this.cartService.markCartOutOfSync();
+
+        const message = mutationAccepted
+          ? (this.locale === 'es'
+              ? 'No se pudo actualizar el carrito. Recarga la página.'
+              : 'Could not refresh the cart. Reload the page.')
+          : (this.locale === 'es'
+              ? 'No se pudo confirmar el cupón. Comprueba el carrito antes de reintentar.'
+              : 'Could not confirm the coupon. Check the cart before retrying.');
+
+        alertDanger(message);
       }
     });
+
+    this.subscriptions.add(request);
   }
 
   /**
@@ -1049,37 +1567,146 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
    * Remueve el cupón aplicado del carrito
    */
   removeCupon(): void {
+    if (!this.currentUser?._id || this.isGuestUser()) {
+      return;
+    }
+
+    if (
+      this.cartService.isCartOperationPending() ||
+      this.cartService.hasPendingCartItems()
+    ) {
+      return;
+    }
+
     if (!this.hasActiveCoupon()) {
-      alertDanger(this.translate.instant('cart.messages.no_coupon'));
+      alertDanger(
+        this.translate.instant('cart.messages.no_coupon')
+      );
       return;
     }
 
     const activeCoupon = this.getActiveCouponCode();
-    
-    // Datos para remover cupón (enviar código vacío o null según tu API)
+    const userId = this.currentUser._id;
+
     const data = {
-      code: null, // o '' según como maneje tu backend la remoción
-      user_id: this.currentUser._id,
-      action: 'remove' // flag opcional para indicar que es remoción
+      code: null,
+      user_id: userId,
+      action: 'remove'
     };
 
-    this.cartService.removeCupon(data).subscribe((resp: any) => {
-      if (resp.message === 403) {
-        alertDanger(resp.message_text);
-      } else {
-        alertSuccess(this.translate.instant('cart.messages.removed', {code: activeCoupon}));
-        this.codeCupon = ''; // Limpiar input
-        this.sotoreCarts();
-      }
-    }, (error) => {
-      // Si no existe el método removeCupon, usar applyCupon con código vacío
-      this.cartService.apllyCupon({ code: '', user_id: this.currentUser._id }).subscribe((resp: any) => {
-        alertSuccess(this.translate.instant('cart.messages.removed', {code: activeCoupon}));
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    if (!this.cartService.beginCartOperation('removeCoupon')) {
+      return;
+    }
+
+    let mutationAccepted = false;
+    let transactionResolved = false;
+
+    const request = this.cartService.removeCupon(data).pipe(
+      switchMap((resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return EMPTY;
+        }
+
+        if (resp?.message === 403) {
+          transactionResolved = true;
+          alertDanger(resp.message_text);
+          return EMPTY;
+        }
+
+        if (!resp) {
+          throw new Error('Invalid coupon removal response');
+        }
+
+        mutationAccepted = true;
+        return this.cartService.listCarts(userId);
+      }),
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (
+          !transactionResolved &&
+          this.currentUser?._id === userId &&
+          !this.isGuestUser()
+        ) {
+          this.cartService.markCartOutOfSync();
+        }
+
+        this.cartService.endCartOperation();
+      })
+    ).subscribe({
+      next: (reloadResp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) {
+          return;
+        }
+
+        if (!Array.isArray(reloadResp?.carts)) {
+          this.cartService.markCartOutOfSync();
+          alertDanger(this.locale === 'es'
+            ? 'No se pudo actualizar el carrito. Recarga la página.'
+            : 'Could not refresh the cart. Reload the page.');
+          return;
+        }
+
+        this.cartService.replaceCart(reloadResp.carts);
+        transactionResolved = true;
+
+        const couponStillApplied = reloadResp.carts.some(
+          (cart: any) => !!cart.code_cupon
+        );
+
+        if (couponStillApplied) {
+          alertDanger(this.locale === 'es'
+            ? 'No se ha podido retirar el cupón.'
+            : 'The coupon could not be removed.');
+          return;
+        }
+
         this.codeCupon = '';
-        this.sotoreCarts();
-      });
+
+        alertSuccess(this.translate.instant(
+          'cart.messages.removed',
+          { code: activeCoupon }
+        ));
+      },
+      error: (error) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+        console.error('Coupon removal failed', error);
+
+        if (
+          this.currentUser?._id !== userId ||
+          this.isGuestUser()
+        ) return;
+
+        this.cartService.markCartOutOfSync();
+
+        const message = mutationAccepted
+          ? (this.locale === 'es'
+              ? 'No se pudo actualizar el carrito. Recarga la página.'
+              : 'Could not refresh the cart. Reload the page.')
+          : (this.locale === 'es'
+              ? 'No se pudo confirmar la retirada del cupón. Comprueba el carrito antes de reintentar.'
+              : 'Could not confirm coupon removal. Check the cart before retrying.');
+
+        alertDanger(message);
+      }
     });
+
+    this.subscriptions.add(request);
   }
+
 
   private setupSEO(): void {
     this.seoService.updateSeo({
@@ -1106,6 +1733,10 @@ export class ListCartsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.cartLoadRequest?.unsubscribe();
+    this.relatedProductsRequest?.unsubscribe();
+    this.cancelCartUIInitialization();
+    this.cleanupRecommendationsObserver();
     // Desuscribir todas las suscripciones en el método OnDestroy
     if (this.subscriptions) {
       this.subscriptions.unsubscribe();

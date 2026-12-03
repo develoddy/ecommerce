@@ -23,6 +23,7 @@ export class ProductsListComponent implements OnInit, OnChanges {
   @Input() getPriceParts: any;
   @Input() getRouterDiscount: any;
   @Input() changeProductImage: any;
+  @Input() loading = false;
   @Input() currentUser: any; // Usuario actual para el carrito
   @Input() gridViewMode: GridViewMode = { columns: 4, type: 'grid', className: 'grid-4-col' };
   
@@ -428,7 +429,7 @@ export class ProductsListComponent implements OnInit, OnChanges {
        const discountPercent = product.campaing_discount.discount;
        if (discountPercent && discountPercent > 0) {
          //console.log('🏷️ getDiscountLabel returning:', `¡Oferta –${discountPercent}%!`, 'for product:', product.title);
-         return `¡Oferta –${discountPercent}%!`;
+         return `−${discountPercent}%`;
        }
      } // Los Flash Sales 
      else if (product.campaing_discount && product.campaing_discount.type_discount === 1 && product.campaing_discount.type_campaign == 2) {

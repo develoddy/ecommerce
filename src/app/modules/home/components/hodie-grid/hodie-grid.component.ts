@@ -426,7 +426,7 @@ export class HodieGridComponent implements OnChanges, OnDestroy{
       const discountPercent = product.campaing_discount.discount;
       if (discountPercent && discountPercent > 0) {
         //console.log('🏷️ getDiscountLabel returning:', `¡Oferta –${discountPercent}%!`, 'for product:', product.title);
-        return `¡Oferta –${discountPercent}%!`;
+        return `−${discountPercent}%`;
       }
     }
 

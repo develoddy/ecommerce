@@ -1,0 +1,102 @@
+/* Minicart - Layout */
+
+#minicart-drawer {
+    width: 480px;
+    max-width: 100%;
+    background: #fff;
+    color: #111;
+    border: 0;
+    border-radius: 0;
+}
+
+#minicart-drawer #cart-drawer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+#minicart-drawer .minicart-header {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 24px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+#minicart-drawer .minicart-header h4 {
+    font-size: 18px !important;
+    font-weight: 700;
+    line-height: 1.4;
+    padding-right: 36px;
+}
+
+#minicart-drawer .close-cart {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    color: #111;
+    box-shadow: none;
+}
+
+#minicart-drawer .minicart-content {
+    position: static;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    width: 100%;
+    padding: 0 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: auto;
+}
+
+#minicart-drawer .minicart-content > ul {
+    width: 100%;
+    list-style: none;
+    padding: 0;
+}
+
+/* Minicart - Loading and recovery states */
+
+#minicart-drawer .minicart-loading {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+#minicart-drawer .minicart-load-error {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    gap: 16px;
+}
+
+#minicart-drawer .minicart-load-error p {
+    margin: 0;
+    color: #555;
+    font-size: 14px;
+}
+
+#minicart-drawer .minicart-retry {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: #111;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: none;
+}

@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, OnDestroy, EventEmitter, Output, ChangeDetectorRef, Renderer2, HostListener } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, debounceTime, fromEvent, Observable, of, Subscription, tap } from 'rxjs';
+import { catchError, debounceTime, finalize, fromEvent, Observable, of, Subscription, tap } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AuthService } from 'src/app/modules/auth-profile/_services/auth.service';
 import { CartService } from 'src/app/modules/ecommerce-guest/_service/cart.service';
@@ -36,7 +36,13 @@ declare function menuProductSlider($: any): any;
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css']
+  styleUrls: [
+    './header.component.css',
+    './styles/minicart-layout.css',
+    './styles/minicart-items.css',
+    './styles/minicart-summary.css',
+    './styles/minicart-responsive.css'
+  ]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
@@ -51,6 +57,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   availableLocales: { code: string, name: string }[] = [];
 
   listCarts: any[] = [];
+
+  minicartLoading = true;
+  minicartLoadError = false;
+
+  private minicartRequest?: Subscription;
   listWishlists: any = [];
   totalCarts: number = 0;
   totalWishlist: number = 0;
@@ -122,7 +133,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     private priceCalculationService: PriceCalculationService,
     private renderer: Renderer2,
     private el: ElementRef,
-    private dynamicRouter: DynamicRouterService
+    private dynamicRouter: DynamicRouterService,
+    private translate: TranslateService
     // public loader: LoaderService,
   ) {
     // Inicializar valores desde el servicio en el constructor
@@ -370,7 +382,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     if (product.campaing_discount && product.campaing_discount.type_discount === 1) {
       const discountPercent = product.campaing_discount.discount;
       if (discountPercent && discountPercent > 0) {
-        return `¡Oferta –${discountPercent}%!`;
+        return `−${discountPercent}%`;
       }
     }
     return null;
@@ -461,6 +473,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
         } else {
           
           // Limpiar carritos y wishlists cuando no hay usuario
+          this.minicartRequest?.unsubscribe();
+          this.minicartLoading = false;
+          this.minicartLoadError = false;
+
           this.listCarts = [];
           this.listWishlists = [];
           this.totalCarts = 0;
@@ -481,36 +497,81 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private storeListCarts(): void {
-    if (this.currentUser && !this.currentUser.email) { // Es un invitado
-      this.listCartsLocalStorage();
-    } else if (this.currentUser && this.currentUser.email) { // Está autenticado
-      this.cartService.resetCart();
-      this.listCartsDatabase();
-    } else {
-      console.warn("Error: Estado de usuario no definido");
-    }
-  }
+    this.minicartRequest?.unsubscribe();
 
+    this.minicartLoading = true;
+    this.minicartLoadError = false;
 
-
-
-
-  private listCartsDatabase(): void {
-    //if (!this.currentUser || !this.currentUser._id) {
-    if(this.currentUser && !this.currentUser.email) {
-      
+    if (!this.currentUser) {
+      this.minicartLoading = false;
       return;
     }
-    this.cartService.listCarts(this.currentUser._id).subscribe((resp: any) => {
-      resp.carts.forEach((cart: any) => this.cartService.changeCart(cart));
-    });
+
+    if (!this.currentUser.email) {
+      this.listCartsLocalStorage();
+    } else {
+      this.cartService.resetCart();
+      this.listCartsDatabase();
+    }
   }
-  
+
+  private listCartsDatabase(): void {
+    this.loadMinicart(
+      this.cartService.listCarts(this.currentUser._id)
+    );
+  }
+
   private listCartsLocalStorage(): void {
-    let user_guest = "Guest";
-    this.cartService.listCartsCache(user_guest).subscribe((resp: any) => {
-      resp.carts.forEach((cart: any) => this.cartService.changeCart(cart));
+    this.loadMinicart(
+      this.cartService.listCartsCache("Guest")
+    );
+  }
+
+  private loadMinicart(request$: Observable<any>): void {
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    this.minicartRequest = request$.subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (!Array.isArray(resp?.carts)) {
+          this.handleMinicartLoadError(
+            new Error("Invalid cart response")
+          );
+          return;
+        }
+
+        resp.carts.forEach((cart: any) => {
+          this.cartService.changeCart(cart);
+        });
+
+        this.minicartLoading = false;
+        this.minicartLoadError = false;
+      },
+      error: (error: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        this.handleMinicartLoadError(error);
+      }
     });
+
+    this.subscriptions.add(this.minicartRequest);
+  }
+
+  private handleMinicartLoadError(error: any): void {
+    console.error("Error loading minicart", error);
+
+    this.minicartLoading = false;
+    this.minicartLoadError = true;
+  }
+
+  retryMinicart(): void {
+    this.storeListCarts();
   }
 
   getFinalUnitPrice(cart: any): number {
@@ -602,20 +663,31 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     
     // PRIORIDAD 1: Cupón - siempre tiene prioridad sobre cualquier otro descuento
     if (cart.code_cupon) {
-      return `Cupón ${cart.code_cupon}`;
+      return this.translate.instant('cart.messages.coupon_label', {code: cart.code_cupon});
     }
     
     // PRIORIDAD 2: Usar type_campaign validado en backend (ÚNICA FUENTE DE VERDAD)
     // type_campaign: 1=Campaign Discount, 2=Flash Sale, 3=Cupón
     if (cart.type_campaign === 3) {
-      return `Cupón ${cart.code_cupon || ''}`;
-    } else if (cart.type_campaign === 2) {
-      return 'Flash Sale';
-    } else if (cart.type_campaign === 1) {
-      return 'Campaign Discount';
+      return this.translate.instant('cart.messages.coupon_label', {code: cart.code_cupon || ''});
+    } else if (cart.type_campaign === 2 || cart.type_campaign === 1) {
+      const prefix = cart.type_campaign === 2 ? 'flash' : 'campaign';
+      const percent = Number(cart.discount);
+
+      const isPercentage = Number(cart.type_discount) === 1
+        && Number.isFinite(percent)
+        && percent > 0
+        && percent <= 100;
+
+      const key = isPercentage
+        ? prefix + '_percent_label'
+        : prefix + '_label';
+
+      return this.translate.instant('cart.messages.' + key, { percent });
     }
     
-    // Si no hay type_campaign válido, no mostrar badge
+    // ⚠️ FALLBACK ELIMINADO - code_discount por sí solo NO define el tipo
+    // El type_campaign debe venir del backend. Si no viene, no hay badge.
     return '';
   }
 
@@ -886,87 +958,169 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     return 0;
   }
 
-  removeCart(cart: any) {
-    // Si es un usuario autenticado
-    if(this.currentUser && this.currentUser.email) {  //if(!this.currentUser?.user_guest) { 
-      this.cartService.deleteCart(cart._id).subscribe((resp: any) => {
-        this.cartService.removeItemCart(cart);
-        if (resp.message === 403) {
-          alertDanger(resp.message_text);
-          return;
-        }
-        alertSuccess("El producto ha sido eliminado del carrito");
-        this.updateTotalCarts();
-      });
-    } else if(this.currentUser && !this.currentUser.email) {
-      this.cartService.deleteCartCache(cart._id).subscribe((resp: any) => {
-        this.cartService.removeItemCart(cart);
-        if (resp.message === 403) {
-          alertDanger(resp.message_text);
-          return;
-        }
-        alertSuccess("El producto ha sido eliminado del carrito");
-        this.updateTotalCarts();
-      });
-    }
+  isCartItemRemoving(cart: any): boolean {
+    return this.cartService.isCartItemRemoving(cart._id);
   }
-  
+
+  isCartItemUpdatingQuantity(cart: any): boolean {
+    return this.cartService.isCartItemUpdatingQuantity(cart._id);
+  }
+
+  removeCart(cart: any): void {
+    if (!this.currentUser) return;
+
+    const cartId = cart._id;
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+
+    if (!this.cartService.beginCartItemOperation(cartId, 'remove')) return;
+
+    const request$ = !this.currentUser.email
+      ? this.cartService.deleteCartCache(cartId)
+      : this.cartService.deleteCart(cartId);
+
+    request$.pipe(
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        this.cartService.endCartItemOperation(cartId);
+      })
+    ).subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (resp?.message === 403) {
+          alertDanger(resp.message_text);
+          return;
+        }
+
+        this.cartService.removeItemCart(cart);
+        this.updateTotalCarts();
+
+        alertSuccess(
+          this.locale === 'es'
+            ? 'El producto ha sido eliminado del carrito.'
+            : 'The product has been removed from your bag.'
+        );
+      },
+      error: (error: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        console.error('Error removing minicart item:', error);
+
+        alertDanger(
+          this.locale === 'es'
+            ? 'No hemos podido eliminar el producto.'
+            : 'We could not remove the product.'
+        );
+      }
+    });
+  }
+
   dec(cart: any) {
+    if (this.isCartItemPending(cart)) return;
     if (!this.validateDecrement(cart)) return;
-  
-    this.updateCartQuantity(cart, cart.cantidad - 1);
+
+    this.updateCartQuantity(cart, Number(cart.cantidad) - 1);
   }
-  
+
   inc(cart: any) {
-    this.updateCartQuantity(cart, cart.cantidad + 1);
+    if (this.isCartItemPending(cart)) return;
+
+    this.updateCartQuantity(cart, Number(cart.cantidad) + 1);
   }
 
   goLogin() {
     this.headerEventsService.emitForceLogin(); // Cuando quieras forzar login
   }
    
-  private updateCartQuantity(cart: any, newQuantity: number) {
-    cart.cantidad = newQuantity;
-    cart.subtotal = parseFloat((cart.price_unitario * cart.cantidad).toFixed(2));
-    cart.total = parseFloat((cart.price_unitario * cart.cantidad).toFixed(2));
-  
+  isCartItemPending(cart: any): boolean {
+    return this.cartService.isCartItemPending(cart._id);
+  }
+
+  private updateCartQuantity(cart: any, newQuantity: number): void {
+    if (!this.currentUser) return;
+    if (!Number.isSafeInteger(newQuantity) || newQuantity < 1) return;
+
+    const cartId = cart._id;
+
+    const sessionVersion =
+      this.cartService.getCartSessionVersion();
+    const finalUnitPrice = this.getFinalUnitPrice(cart);
+    const total = parseFloat((finalUnitPrice * newQuantity).toFixed(2));
+
     const cartData = {
-      _id: cart._id,
-      cantidad: cart.cantidad,
-      subtotal: cart.subtotal,
-      total: cart.total,
+      _id: cartId,
+      cantidad: newQuantity,
+      subtotal: total,
+      total: total,
       variedad: cart.variedad ? cart.variedad.id : null,
       product: cart.product._id,
     };
 
-    if( this.currentUser && !this.currentUser.email) { // Es un invitado //if(this.currentUser.user_guest) {
-      this.updateGuestCart(cartData);
-    } else {
-      this.updateUserCart(cartData);
-    }
-  }
+    if (!this.cartService.beginCartItemOperation(cartId)) return;
 
-  // Actualizar carrito del usuario autenticado
-  private updateUserCart(cartData: any): void {
-    this.cartService.updateCart(cartData).subscribe((resp: any) => {
-      if (resp.message === 403) {
-        alertDanger(resp.message_text);
-        return;
-      }
-      alertSuccess(resp.message_text);
-      this.updateTotalCarts();
-    });
-  }
+    const request$ = !this.currentUser.email
+      ? this.cartService.updateCartCache(cartData)
+      : this.cartService.updateCart(cartData);
 
-  // Actualizar carrito del usuario invitado
-  private updateGuestCart(cartData: any): void {
-    this.cartService.updateCartCache(cartData).subscribe((resp: any) => {
-      if (resp.message === 403) {
-        alertDanger(resp.message_text);
-        return;
+    request$.pipe(
+      finalize(() => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        this.cartService.endCartItemOperation(cartId);
+      })
+    ).subscribe({
+      next: (resp: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        if (resp.message === 403) {
+          alertDanger(resp.message_text);
+          return;
+        }
+
+        const currentCart = this.cartService.cart.getValue()
+          .find(item => String(item._id) === String(cartId));
+
+        if (!currentCart) return;
+
+        this.cartService.changeCart({
+          ...currentCart,
+          cantidad: newQuantity,
+          subtotal: total,
+          total: total,
+          finalUnitPrice: finalUnitPrice,
+          finalSubtotal: total,
+          finalTotal: total
+        });
+
+        alertSuccess(resp.message_text);
+        this.updateTotalCarts();
+      },
+      error: (error: any) => {
+        if (!this.cartService.isCurrentCartSession(sessionVersion)) {
+          return;
+        }
+
+        console.error('Error updating minicart quantity:', error);
+
+        alertDanger(
+          this.locale === 'es'
+            ? 'No hemos podido actualizar la cantidad.'
+            : 'We could not update the quantity.'
+        );
       }
-      alertSuccess(resp.message_text);
-      this.updateTotalCarts();
     });
   }
 
@@ -987,7 +1141,17 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.totalCarts = parseFloat(this.totalCarts.toFixed(2));
   }
 
+  isCheckoutBlocked(): boolean {
+    return this.cartService.isCartSynchronizationBlocked() ||
+      this.cartService.isCartOperationPending() ||
+      this.cartService.hasPendingCartItems();
+  }
+
   goToCheckout(): void {
+    if (this.isCheckoutBlocked()) {
+      return;
+    }
+
     this.showSubscriptionSection = false;
     this.router.navigate(['/', this.country, this.locale, 'account', 'checkout', 'resumen'], { queryParams: { initialized: true, from: 'step2' } });
   }

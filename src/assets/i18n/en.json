@@ -610,6 +610,20 @@
     }
   },
   "cart": {
+    "synchronization": {
+      "title": "Update your cart",
+      "description": "We couldn't confirm your cart totals. Update your cart before continuing with your purchase.",
+      "retry": "Update cart",
+      "recovering": "Updating cart..."
+    },
+    "removing": "Removing...",
+    "minicart": {
+      "view_cart": "View bag",
+      "save_for_later": "Save for later",
+      "empty_description": "Explore our collection and find products that represent you.",
+      "load_error": "We could not load your bag.",
+      "retry": "Try again"
+    },
     "title": "Shopping bag",
     "loading": "Loading your bag...",
     "count_one": "{{count}} item in your bag",
@@ -624,6 +638,8 @@
     "summary": "Order summary",
     "checkout": "Checkout",
     "coupon": {
+      "applying": "Applying...",
+      "removing": "Removing...",
       "title": "Have a discount code?",
       "applied": "Discount code applied",
       "remove": "Remove",
@@ -677,7 +693,11 @@
       "applied_selective": "Discount code {{code}} successfully applied to {{count}} item(s). Previously discounted items retain their special prices.",
       "no_coupon": "There is no discount code to remove.",
       "removed": "Discount code \"{{code}}\" successfully removed.",
-      "coupon_label": "Code {{code}}"
+      "coupon_label": "Code {{code}}",
+      "campaign_label": "Discount",
+      "campaign_percent_label": "Discount −{{percent}}%",
+      "flash_label": "Flash Sale",
+      "flash_percent_label": "Flash Sale −{{percent}}%"
     }
   },
   "tracking": {

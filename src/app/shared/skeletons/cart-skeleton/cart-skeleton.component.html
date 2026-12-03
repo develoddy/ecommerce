@@ -1,0 +1,68 @@
+<div class="cart-skeleton" aria-hidden="true">
+
+    <div class="skeleton-header">
+        <div class="placeholder heading"></div>
+        <div class="placeholder count"></div>
+    </div>
+
+    <div class="skeleton-container">
+        <div class="skeleton-grid">
+
+            <div class="skeleton-items">
+
+                <div class="skeleton-banner">
+                    <div class="placeholder banner-icon"></div>
+                    <div class="banner-content">
+                        <div class="placeholder line medium"></div>
+                        <div class="placeholder line long"></div>
+                    </div>
+                </div>
+
+                <div class="skeleton-item"
+                     *ngFor="let item of [1, 2]">
+
+                    <div class="skeleton-image"></div>
+
+                    <div class="skeleton-details">
+                        <div class="placeholder product-title"></div>
+                        <div class="placeholder line medium"></div>
+                        <div class="placeholder line short"></div>
+                        <div class="placeholder price"></div>
+
+                        <div class="skeleton-actions">
+                            <div class="placeholder quantity"></div>
+                            <div class="placeholder remove"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="skeleton-summary">
+
+                <div class="placeholder summary-title"></div>
+
+                <div class="summary-panel">
+
+                    <div class="summary-row"
+                         *ngFor="let row of [1, 2, 3]">
+                        <div class="placeholder line medium"></div>
+                        <div class="placeholder line short"></div>
+                    </div>
+
+                    <div class="summary-total">
+                        <div class="placeholder price"></div>
+                        <div class="placeholder price"></div>
+                    </div>
+
+                    <div class="placeholder checkout"></div>
+                    <div class="placeholder payment"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

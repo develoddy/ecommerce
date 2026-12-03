@@ -1,3 +1,4 @@
+import { SkeletonsModule } from './skeletons/skeletons.module';
 import { StoreLoaderComponent } from './store-loader/store-loader.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,8 +14,6 @@ import { AddToCartModalComponent } from './modals/add-to-cart-modal/add-to-cart-
 import { RelatedProductsComponent } from './related-products/related-products.component';
 import { ProductRecommendationsComponent } from './product-recommendations/product-recommendations.component';
 import { InterestProductsComponent } from './interest-products/interest-products.component';
-import { ProductSliderSkeletonComponent } from './skeleton-loader/product-slider-skeleton/product-slider-skeleton.component';
-import { ProductSingleSkeletonComponent } from './skeleton-loader/product-single-skeleton/product-single-skeleton.component';
 import { MiniColorDrawerComponent } from './sidebar/mini-color-drawer/mini-color-drawer.component';
 import { MiniSizeDrawerComponent } from './sidebar/mini-size-drawer/mini-size-drawer.component';
 import { SizeGuideModalComponent } from './sidebar/size-guide-modal/size-guide-modal.component';
@@ -28,8 +27,6 @@ import { BrandMessageComponent } from './brand-message/brand-message.component';
     RelatedProductsComponent,
     ProductRecommendationsComponent,
     InterestProductsComponent,
-    ProductSliderSkeletonComponent,
-    ProductSingleSkeletonComponent,
     MiniColorDrawerComponent,
     MiniSizeDrawerComponent,
     SizeGuideModalComponent,
@@ -37,6 +34,7 @@ import { BrandMessageComponent } from './brand-message/brand-message.component';
     StoreLoaderComponent,
   ],
   imports: [
+    SkeletonsModule,
     CommonModule,
     //
     FormsModule,
@@ -46,13 +44,12 @@ import { BrandMessageComponent } from './brand-message/brand-message.component';
     TranslateModule,
   ], 
   exports: [
+    SkeletonsModule,
     HeaderComponent,
     FooterComponent,
     AddToCartModalComponent,
     RelatedProductsComponent,
     InterestProductsComponent,
-    ProductSliderSkeletonComponent,
-    ProductSingleSkeletonComponent,
     MiniColorDrawerComponent,
     MiniSizeDrawerComponent,
     SizeGuideModalComponent,

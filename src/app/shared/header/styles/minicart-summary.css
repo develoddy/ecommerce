@@ -1,0 +1,156 @@
+/* Minicart - Order summary */
+
+#minicart-drawer .minicart-bottom {
+    position: static;
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 20px 24px;
+    background: #fff;
+    border-top: 1px solid #e5e5e5;
+}
+
+#minicart-drawer .minicart-bottom .subtotal {
+    background: #f5f5f5;
+    padding: 20px;
+    margin: 0 !important;
+}
+
+#minicart-drawer .subtotal .totalInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#minicart-drawer .subtotal .totalInfo > span {
+    color: #62676d;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: none;
+}
+
+#minicart-drawer .subtotal .totalInfo .product-price {
+    font-size: 14px;
+    color: #111;
+    white-space: nowrap;
+}
+
+#minicart-drawer .subtotal .totalInfo:last-child {
+    border-top: 1px solid #dcdcdc;
+    padding-top: 16px;
+    margin-bottom: 0;
+}
+
+#minicart-drawer .subtotal .totalInfo:last-child > span {
+    color: #111;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+#minicart-drawer .subtotal .totalInfo:last-child .product-price,
+#minicart-drawer .subtotal .totalInfo:last-child .product-price span {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#minicart-drawer .minicart-action {
+    display: grid !important;
+    grid-template-columns: 2fr 3fr;
+    gap: 10px;
+    margin-top: 16px !important;
+}
+
+#minicart-drawer .minicart-action > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    min-height: 48px;
+    padding: 12px;
+    margin: 0 !important;
+    border: 1px solid #111;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+#minicart-drawer .minicart-action .cart-btn {
+    background: #fff;
+    color: #111;
+}
+
+#minicart-drawer .minicart-action .proceed-to-checkout {
+    background: #111;
+    color: #fff;
+}
+
+#minicart-drawer .minicart-action .cart-btn:hover {
+    background: #f5f5f5;
+}
+
+#minicart-drawer .minicart-action .proceed-to-checkout:hover {
+    background: #303030;
+}
+
+/* Minicart - Summary alignment refinement */
+
+#minicart-drawer #cart-drawer .subtotal .totalInfo {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center;
+    width: 100%;
+}
+
+#minicart-drawer #cart-drawer .subtotal .totalInfo > span {
+    flex: 0 1 auto;
+    width: auto !important;
+    float: none !important;
+    text-align: left !important;
+}
+
+#minicart-drawer #cart-drawer .subtotal .totalInfo > .product-price {
+    flex: 0 0 auto;
+    width: auto !important;
+    float: none !important;
+    margin-left: auto;
+    justify-content: flex-end;
+    text-align: right !important;
+}
+
+#minicart-drawer #cart-drawer .subtotal .product-price span {
+    float: none !important;
+    width: auto !important;
+    text-align: right !important;
+}
+
+#minicart-drawer #cart-drawer .minicart-action > a {
+    border: 1px solid #111 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-weight: 700 !important;
+}
+
+#minicart-drawer #cart-drawer .minicart-action > .cart-btn {
+    background: #fff !important;
+    color: #111 !important;
+}
+
+#minicart-drawer #cart-drawer .minicart-action > .proceed-to-checkout {
+    background: #111 !important;
+    color: #fff !important;
+}
+
+/* PERF-02.05 - Minicart checkout protection */
+
+#minicart-drawer .proceed-to-checkout.ld-checkout-disabled {
+    background: #e5e5e5;
+    border-color: #e5e5e5;
+    color: #777;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-decoration: none;
+}

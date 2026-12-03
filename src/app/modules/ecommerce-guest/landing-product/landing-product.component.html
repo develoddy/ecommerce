@@ -1,12 +1,43 @@
 <!--Page Wrapper-->
 
-<app-store-loader
-    *ngIf="loader.loading$ | async"
-    titleKey="product_detail.loading"
-    descriptionKey="">
-</app-store-loader>
+<div *ngIf="productLoading"
+     class="product-detail-loading"
+     role="status"
+     aria-busy="true"
+     [attr.aria-label]="'product_detail.loading' | translate">
 
-<div class="page-wrapper" *ngIf="!(loader.loading$ | async) && product_selected && related_products && interest_products">
+    <app-product-detail-skeleton>
+    </app-product-detail-skeleton>
+
+</div>
+
+<div *ngIf="!productLoading && productLoadError"
+     class="container text-center py-5"
+     role="alert">
+
+    <h2 class="h5 mb-3">
+        {{ locale === 'es'
+            ? 'No hemos podido cargar el producto'
+            : 'We could not load the product' }}
+    </h2>
+
+    <p class="mb-4">
+        {{ locale === 'es'
+            ? 'Inténtalo de nuevo en unos instantes.'
+            : 'Please try again in a moment.' }}
+    </p>
+
+    <button type="button"
+            class="btn btn-primary"
+            (click)="retryProductLoad()">
+        {{ locale === 'es'
+            ? 'Volver a intentar'
+            : 'Try again' }}
+    </button>
+
+</div>
+
+<div class="page-wrapper" *ngIf="!productLoading && !productLoadError && product_selected && related_products && interest_products">
     
     <!-- BODY CONTAINER -->
     <div id="page-content py-5">
@@ -1875,7 +1906,8 @@
 </div>
 
 <!-- Size Guide Modal Component -->
-<app-size-guide-modal 
+<app-size-guide-modal
+    *ngIf="!productLoading && !productLoadError && product_selected"
     [product_selected]="product_selected"
     [sizeGuides]="sizeGuides"
     [sizeGuideUIState]="sizeGuideUIState"

@@ -1,0 +1,30 @@
+<div class="row" aria-hidden="true">
+  <div class="col-12 main-col p-0">
+    <div class="grid-products grid-view-items px-2 px-md-3 px-lg-4">
+      <div class="row col-row product-options g-3"
+           [ngClass]="gridClasses">
+
+        <div class="item col-item" *ngFor="let item of items">
+          <div class="skeleton-card">
+
+            <div class="skeleton-image"></div>
+
+            <div class="skeleton-details px-2">
+              <div class="skeleton-line skeleton-vendor"></div>
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-line skeleton-price"></div>
+
+              <div class="skeleton-variants">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

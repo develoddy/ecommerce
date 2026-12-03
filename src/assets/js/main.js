@@ -494,7 +494,12 @@ function HOMEINITTEMPLATE ($, undefined) {
 
     /* 13.4 Sidebar Product */
     function menu_product_slider() {
-        var $slider = $('.weekly-product');
+        var $slider = $('.weekly-product')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
+
         if ($slider.length) {
             $slider.slick({
                 dots: false,
@@ -837,7 +842,11 @@ function HOMEINITTEMPLATE ($, undefined) {
 
     /* 13.14 Products Slider 5 Items */
     function product_slider_5items() {
-        var $slider = $('.product-slider-5items');
+        var $slider = $('.product-slider-5items')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
         if ($slider.length) {
             $slider.slick({
                 dots: false,
@@ -1679,9 +1688,7 @@ function HOMEINITTEMPLATE ($, undefined) {
 
 
 function pswp($) {
-    var $pswp = $('.pswp')[0],
-            image = [],
-            getItems = function() {
+    var getItems = function() {
                 var items = [];
                 $('.lightboximages a').each(function() {
                     var $href = $(this).attr('href'),
@@ -1695,25 +1702,29 @@ function pswp($) {
                 });
                 return items;
             };
-    var items = getItems();
+    $('.prlightbox').off('click.ldGallery');
 
-    $.each(items, function(index, value) {
-        image[index] = new Image();
-
-        image[index].onload = function() {
-            value.w = this.naturalWidth;
-            value.h = this.naturalHeight;
-        };
-
-        image[index].src = value['src'];
-    });
-
-    $('.prlightbox')
-        .off('click.ldGallery')
-        .on('click.ldGallery', function(event) {
+    $(document)
+        .off('click.ldGallery', '.prlightbox')
+        .on('click.ldGallery', '.prlightbox', function(event) {
             event.preventDefault();
 
-            if (!items.length) return;
+            var $pswp = $('.pswp')[0];
+            var items = getItems();
+            var image = [];
+
+            if (!$pswp || !items.length) return;
+
+            $.each(items, function(index, value) {
+                image[index] = new Image();
+
+                image[index].onload = function() {
+                    value.w = this.naturalWidth;
+                    value.h = this.naturalHeight;
+                };
+
+                image[index].src = value.src;
+            });
 
             var currentSrc = $('#zoompro').attr('src');
             var currentIndex = items.findIndex(function(item) {
@@ -2018,9 +2029,14 @@ function productSlider8items() {
 }
 
 function productSlider5items($) {
-    if ($('.product-slider-5items').length) {
-        
-        $('.product-slider-5items').slick({
+    var $sliders = $('.product-slider-5items')
+        .not('.slick-initialized')
+        .filter(function() {
+            return $(this).children().length > 0;
+        });
+
+    if ($sliders.length) {
+        $sliders.slick({
             dots: false,
             infinite: true,
             slidesToShow: 5,
@@ -2062,10 +2078,13 @@ function productSlider5items($) {
 
 function menuProductSlider($) {
     try {
-        const weeklyProduct = $('.weekly-product');
-        console.log("$('.weekly-product').length: ", weeklyProduct ? weeklyProduct.length : 0);
-        
-        if (weeklyProduct && weeklyProduct.length > 0) {
+        const weeklyProduct = $('.weekly-product')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
+
+        if (weeklyProduct.length > 0) {
             weeklyProduct.slick({
                 dots: false,
                 slidesToShow: 2,
