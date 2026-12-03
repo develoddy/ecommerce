@@ -610,6 +610,20 @@
     }
   },
   "cart": {
+    "synchronization": {
+      "title": "Actualiza tu carrito",
+      "description": "No hemos podido confirmar los importes de tu carrito. Actualízalo antes de continuar con tu compra.",
+      "retry": "Actualizar carrito",
+      "recovering": "Actualizando carrito..."
+    },
+    "removing": "Eliminando...",
+    "minicart": {
+      "view_cart": "Ver carrito",
+      "save_for_later": "Comprar más tarde",
+      "empty_description": "Explora nuestra colección y encuentra productos que te representen.",
+      "load_error": "No hemos podido cargar tu carrito.",
+      "retry": "Reintentar"
+    },
     "title": "Carrito de la compra",
     "loading": "Cargando tu carrito...",
     "count_one": "{{count}} producto en tu carrito",
@@ -624,6 +638,8 @@
     "summary": "Resumen del pedido",
     "checkout": "Finalizar compra",
     "coupon": {
+      "applying": "Aplicando...",
+      "removing": "Retirando...",
       "title": "¿Tienes un código de descuento?",
       "applied": "Cupón aplicado",
       "remove": "Quitar",
@@ -677,7 +693,11 @@
       "applied_selective": "Cupón {{code}} aplicado correctamente a {{count}} producto(s). Los productos con descuentos previos mantienen sus precios especiales.",
       "no_coupon": "No hay ningún cupón aplicado para remover.",
       "removed": "Cupón \"{{code}}\" removido correctamente.",
-      "coupon_label": "Cupón {{code}}"
+      "coupon_label": "Cupón {{code}}",
+      "campaign_label": "Descuento",
+      "campaign_percent_label": "Descuento −{{percent}}%",
+      "flash_label": "Oferta flash",
+      "flash_percent_label": "Oferta flash −{{percent}}%"
     }
   },
   "tracking": {

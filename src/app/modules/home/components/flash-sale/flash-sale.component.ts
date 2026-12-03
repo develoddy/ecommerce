@@ -90,7 +90,7 @@ export class FlashSaleComponent implements OnInit, OnChanges, OnDestroy {
           realDiscountPercent = Math.round(((product.price_usd - product.finalPrice) / product.price_usd) * 100);
         }
         
-        product.discountLabel = `¡Flash Sale –${realDiscountPercent}%!`;
+        product.discountLabel = `−${realDiscountPercent}%`;
         
       } else {
         product.discountLabel = null;

@@ -1168,15 +1168,15 @@
     <!--MiniCart Empty-->
     <div id="cartEmpty" class="cartEmpty d-flex-justify-center flex-column text-center p-3 text-muted d-none">
         <div class="minicart-header d-flex-center justify-content-between w-100">
-            <h4 class="fs-6">Your cart (0 Items)</h4>
-            <button class="close-cart border-0" data-bs-dismiss="offcanvas" aria-label="Close"><i
+            <h4 class="fs-6">{{ 'cart.nav.cart' | translate }} (0)</h4>
+            <button class="close-cart border-0" data-bs-dismiss="offcanvas" [attr.aria-label]="'cart.close' | translate"><i
                     class="icon anm anm-times-r" data-bs-toggle="tooltip" data-bs-placement="left"
-                    title="Close"></i></button>
+                    [attr.title]="'cart.close' | translate"></i></button>
         </div>
         <div class="cartEmpty-content mt-4">
             <i class="icon anm anm-cart-l fs-1 text-muted"></i>
-            <p class="my-3">No Products in the Cart</p>
-            <a href="index.html" class="btn btn-primary cart-btn">Continue shopping</a>
+            <p class="my-3">{{ 'cart.empty.title' | translate }}</p>
+            <a href="index.html" class="btn btn-primary cart-btn">{{ 'cart.empty.explore' | translate }}</a>
         </div>
     </div>
     <!--End MiniCart Empty-->
@@ -1184,12 +1184,38 @@
     <!--MiniCart Content-->
     <div id="cart-drawer" class="block block-cart" *ngIf="listCarts">
         <div class="minicart-header">
-            <button class="close-cart border-0" data-bs-dismiss="offcanvas" aria-label="Close"><i
+            <button class="close-cart border-0" data-bs-dismiss="offcanvas" [attr.aria-label]="'cart.close' | translate"><i
                     class="icon anm anm-times-r" data-bs-toggle="tooltip" data-bs-placement="left"
-                    title="Close"></i></button>
-            <h4 class="fs-6 text-uppercase fw-bold">Carrito ({{ listCarts.length }})</h4>
+                    [attr.title]="'cart.close' | translate"></i></button>
+            <h4 class="fs-6 text-uppercase fw-bold">
+                {{ 'cart.nav.cart' | translate }}
+                <ng-container *ngIf="!minicartLoading && !minicartLoadError">
+                    ({{ listCarts.length }})
+                </ng-container>
+            </h4>
         </div>
-        <div class="minicart-content d-flex">
+        <div class="minicart-loading"
+            *ngIf="minicartLoading"
+            role="status"
+            aria-busy="true"
+            [attr.aria-label]="'cart.loading' | translate">
+            <app-minicart-skeleton></app-minicart-skeleton>
+        </div>
+
+        <div class="minicart-load-error"
+            *ngIf="!minicartLoading && minicartLoadError"
+            role="alert">
+            <p>{{ 'cart.minicart.load_error' | translate }}</p>
+
+            <button type="button"
+                class="minicart-retry"
+                (click)="retryMinicart()">
+                {{ 'cart.minicart.retry' | translate }}
+            </button>
+        </div>
+
+        <div class="minicart-content d-flex"
+            *ngIf="!minicartLoading && !minicartLoadError">
             <ng-container *ngIf="listCarts.length == 0; else allCarts">
                 <div class="d-flex align-items-center w-100">
                     <div class="p-2 w-100 d-flex flex-column justify-content-center text-center">
@@ -1198,10 +1224,10 @@
                                 <img src="assets/images/favicon.png" alt="Image" style="width: 50px; height: 50px;">
                             </div>
                         </div>
-                        <h5 class="header-title mb-0 text-uppercase mb-3">¡Tu carrito está vacío!</h5>
-                        <p class="lh-1">Explora nuestra colección y encuentra camisetas <br> que te representen.</p>
+                        <h5 class="header-title mb-0 text-uppercase mb-3">{{ 'cart.empty.title' | translate }}</h5>
+                        <p class="lh-1">{{ 'cart.minicart.empty_description' | translate }}</p>
                         <a class="btn-dark-ld text-uppercase" href="#" onclick="return false;"
-                            [routerLink]="['/', country, locale, 'shop', 'filter-products']">Descubrir lo último</a>
+                            [routerLink]="['/', country, locale, 'shop', 'filter-products']">{{ 'cart.empty.explore' | translate }}</a>
                     </div>
                 </div>
             </ng-container>
@@ -1245,48 +1271,64 @@
                                         </div>
                                         <!-- Badge de tipo de descuento -->
                                         <div class="discount-badge mb-2" *ngIf="hasCartItemDiscount(cart)">
-                                            <span class="badge bg-success text-white fw-light" style="font-size: 0.75rem;">
+                                            <span class="ld-minicart-discount-label" style="display: inline-block; background: #eeeeee; color: #111111; border-radius: 0; padding: 4px 8px; font-size: 0.75rem; font-weight: 400;">
                                                 {{ getDiscountType(cart) }}
                                             </span>
                                         </div>
                                         <div class="d-flex flex-column">
-                                            <div class="variant-cart fw-light d-flex" *ngIf="cart.variedad">
-                                                <span class="w-25">Color</span>
-                                                <span class="">{{ cart.variedad.color }}</span>
-                                            </div>
-                                            <div class="variant-cart fw-light d-flex" *ngIf="cart.variedad">
-                                                <span class="w-25">Talla</span>
-                                                <span class="">{{ cart.variedad.valor }}</span>
-                                            </div>
-                                            <div class="variant-cart fw-light d-flex mb-3">
-                                                <span class="w-25">Cantidad</span>
-                                                <span class="">{{ cart.cantidad}}</span>
+                                            <div class="variant-cart minicart-variant mb-3" *ngIf="cart.variedad">
+                                                <span>{{ cart.variedad.color }}</span>
+                                                <span *ngIf="cart.variedad.color && cart.variedad.valor"> / </span>
+                                                <span>{{ cart.variedad.valor }}</span>
                                             </div>
 
-                                            <div class="qtyField">
-                                                <a class="qtyBtn minus text-muted" href="#;" onclick="return false;"
-                                                    (click)="dec(cart)"><i
-                                                        class="icon anm anm-minus-r text-black fw-bold"></i></a>
-                                                <input type="text" name="quantity" [value]="cart.cantidad"
-                                                    class="qty border-0 text-black fw-bold">
-                                                <a class="qtyBtn plus text-muted" href="#;" onclick="return false;"
-                                                    (click)="inc(cart)"><i
-                                                        class="icon anm anm-plus-r text-black fw-bold"></i></a>
-                                            </div>
+                                            <div class="qtyField"
+    [class.ld-quantity-pending]="isCartItemUpdatingQuantity(cart)"
+    [attr.aria-busy]="isCartItemPending(cart)">
+                                                <button type="button"
+                                                    class="qtyBtn minus text-muted"
+                                                    [attr.aria-label]="'cart.decrease' | translate"
+                                                    [disabled]="isCartItemPending(cart)"
+                                                    (click)="dec(cart)">
+                                                    <i class="icon anm anm-minus-r text-black fw-bold"></i>
+                                                </button>
+
+                                                <input type="text"
+                                                    name="quantity"
+                                                    [value]="cart.cantidad"
+                                                    [attr.aria-label]="'product_detail.quantity' | translate"
+                                                    class="qty border-0 text-black fw-bold"
+                                                    readonly>
+
+                                                <button type="button"
+                                                    class="qtyBtn plus text-muted"
+                                                    [attr.aria-label]="'cart.increase' | translate"
+                                                    [disabled]="isCartItemPending(cart)"
+                                                    (click)="inc(cart)">
+                                                    <i class="icon anm anm-plus-r text-black fw-bold"></i>
+                                                </button>
+
+    <span *ngIf="isCartItemUpdatingQuantity(cart)"
+          class="ld-quantity-spinner"
+          aria-hidden="true"></span>
+</div>
                                         </div>
 
                                     </div>
                                 </div>
                             </div>
                             <div class="d-flex flex-row">
-                                <div class="me-3">
-                                    <a href="#" class="remove fw-light" onclick="return false;"><i
-                                            class="icon anm anm-heart-l" data-bs-toggle="tooltip"
-                                            data-bs-placement="top" title="Favorito"></i> Comprar mas tarde</a>
-                                </div>
-                                <div class="">
-                                    <a href="#" class="remove fw-light" onclick="return false;"
-                                        (click)="removeCart(cart)"> Eliminar</a>
+                                                                <div class="">
+                                    <button type="button"
+        class="remove fw-light ld-remove-action"
+        [disabled]="isCartItemPending(cart)"
+        [attr.aria-busy]="isCartItemRemoving(cart)"
+        (click)="removeCart(cart)">
+        <span *ngIf="isCartItemRemoving(cart)"
+              class="ld-remove-spinner"
+              aria-hidden="true"></span>
+        {{ (isCartItemRemoving(cart) ? 'cart.removing' : 'cart.remove') | translate }}
+    </button>
                                 </div>
                             </div>
                         </li>
@@ -1294,7 +1336,8 @@
                 </ul>
             </ng-template>
         </div>
-        <div class="minicart-bottom" *ngIf="listCarts.length != 0">
+        <div class="minicart-bottom"
+            *ngIf="!minicartLoading && !minicartLoadError && listCarts.length != 0">
             <div class="shipinfo d-none">
                 <div class="progress mb-2">
                     <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar"
@@ -1308,17 +1351,17 @@
             </div>
             <div class="subtotal clearfix my-3">
                 <div class="totalInfo clearfix">
-                    <span class="text-capitalize fw-light">Subtotal</span>
+                    <span class="text-capitalize fw-light">{{ 'checkout.resumen.cart_summary.subtotal' | translate }}</span>
                     <div class="item product-price text-capitalize fw-normal d-flex">
                         <span class="fw-normal me-1">{{ totalCarts | number: '1.2-2' }}</span> <span
                             style="font-family: sans-serif;font-size: .85rem;" class="align-self-center fw-normal">{{
                             euro }}</span>
                     </div>
                 </div>
-                <div class="totalInfo clearfix"><span class="text-capitalize fw-light">Envío</span><span
-                        class="item product-price text-capitalize fw-light">Gratis</span></div>
+                <div class="totalInfo clearfix"><span class="text-capitalize fw-light">{{ 'checkout.resumen.cart_summary.shipping' | translate }}</span><span
+                        class="item product-price text-capitalize fw-light">{{ 'checkout.resumen.cart_summary.free' | translate }}</span></div>
                 <div class="totalInfo clearfix">
-                    <span>Total</span>
+                    <span>{{ 'checkout.resumen.cart_summary.total' | translate }}</span>
                     <div class="item product-price d-flex">
                         <span class="me-1">{{ totalCarts | number: '1.2-2' }}</span><span
                             style="font-family: sans-serif;font-size: .85rem;" class="align-self-center">{{ euro
@@ -1333,10 +1376,13 @@
             </div>
             <div class="minicart-action d-flex flex-lg-row flex-column mt-3">
                 <a [routerLink]="['/', country, locale, 'shop', 'cart']" class="cart-btn btn-dark-ld w-50 me-1 mb-2"
-                    [ngClass]="{ 'w-100': isMobile }">Ver carrito</a>
-                <a href="checkout-style1.html" onclick="return false;" (click)="goToCheckout()"
-                    class="proceed-to-checkout mb-2 btn-dark-ld w-50 ms-lg-1" [ngClass]="{ 'w-100': isMobile }">Comenzar
-                    pedido</a>
+                    [ngClass]="{ 'w-100': isMobile }">{{ 'cart.minicart.view_cart' | translate }}</a>
+                <a [attr.href]="isCheckoutBlocked() ? null : '#'"
+                    (click)="$event.preventDefault(); goToCheckout()"
+                    [attr.aria-disabled]="isCheckoutBlocked()"
+                    [attr.tabindex]="isCheckoutBlocked() ? -1 : 0"
+                    [class.ld-checkout-disabled]="isCheckoutBlocked()"
+                    class="proceed-to-checkout mb-2 btn-dark-ld w-50 ms-lg-1" [ngClass]="{ 'w-100': isMobile }">{{ 'cart.checkout' | translate }}</a>
             </div>
         </div>
     </div>

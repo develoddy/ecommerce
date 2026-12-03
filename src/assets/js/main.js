@@ -842,7 +842,11 @@ function HOMEINITTEMPLATE ($, undefined) {
 
     /* 13.14 Products Slider 5 Items */
     function product_slider_5items() {
-        var $slider = $('.product-slider-5items');
+        var $slider = $('.product-slider-5items')
+            .not('.slick-initialized')
+            .filter(function () {
+                return $(this).children().length > 0;
+            });
         if ($slider.length) {
             $slider.slick({
                 dots: false,

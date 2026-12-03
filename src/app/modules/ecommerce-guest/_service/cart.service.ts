@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, finalize, Observable, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, finalize, Observable, tap } from 'rxjs';
 import { AuthService } from '../../auth-profile/_services/auth.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { URL_SERVICE } from 'src/app/config/config';
@@ -7,6 +7,9 @@ import { URL_SERVICE } from 'src/app/config/config';
 interface CartResponse {
   carts: any[]; // Cambia `any` por el tipo específico de los artículos de tu carrito.
 }
+
+type CartSynchronizationState =
+  'synchronized' | 'outOfSync' | 'recovering';
 
 @Injectable({
   providedIn: 'root'
@@ -21,11 +24,188 @@ export class CartService {
 
   public cart = new BehaviorSubject<Array<any>>([]);
   public currenteDataCart$ = this.cart.asObservable();
+
+  // Shared transactional state for Cart and Minicart.
+  private pendingCartItems = new Map<string, 'quantity' | 'remove'>();
+
+  private pendingCartOperation:
+    'applyCoupon' | 'removeCoupon' | null = null;
+
+  // Shared cart session identity.
+  private cartSessionIdentity: string | null = null;
+  private cartSessionVersion = 0;
+
+  getCartSessionVersion(): number {
+    return this.cartSessionVersion;
+  }
+
+  isCurrentCartSession(version: number): boolean {
+    return this.cartSessionVersion === version;
+  }
+
+  updateCartSessionIdentity(identity: string | null): void {
+    if (this.cartSessionIdentity === identity) {
+      return;
+    }
+
+    this.cartSessionIdentity = identity;
+    this.cartSessionVersion++;
+
+    this.pendingCartItems.clear();
+    this.pendingCartOperation = null;
+
+    this.synchronizationSubject.next('synchronized');
+    this.resetCart();
+  }
+
+  // Shared synchronization state for Cart and Minicart.
+  private synchronizationSubject =
+    new BehaviorSubject<CartSynchronizationState>('synchronized');
+
+  public synchronization$ =
+    this.synchronizationSubject.asObservable();
+
+  isCartSynchronizationBlocked(): boolean {
+    return this.synchronizationSubject.getValue() !== 'synchronized';
+  }
+
+  isCartOutOfSync(): boolean {
+    return this.synchronizationSubject.getValue() === 'outOfSync';
+  }
+
+  isCartRecovering(): boolean {
+    return this.synchronizationSubject.getValue() === 'recovering';
+  }
+
+  markCartOutOfSync(): void {
+    this.synchronizationSubject.next('outOfSync');
+  }
+
+  beginCartRecovery(): boolean {
+    if (
+      !this.isCartOutOfSync() ||
+      this.isCartOperationPending() ||
+      this.hasPendingCartItems()
+    ) {
+      return false;
+    }
+
+    this.synchronizationSubject.next('recovering');
+    return true;
+  }
+
+  completeCartRecovery(carts: any[]): void {
+    if (!this.isCartRecovering()) {
+      return;
+    }
+
+    this.replaceCart(carts);
+    this.synchronizationSubject.next('synchronized');
+  }
+
+  failCartRecovery(): void {
+    if (this.isCartRecovering()) {
+      this.markCartOutOfSync();
+    }
+  }
+
+  hasPendingCartItems(): boolean {
+    return this.pendingCartItems.size > 0;
+  }
+
+  isCartOperationPending(): boolean {
+    return this.pendingCartOperation !== null;
+  }
+
+  isCouponApplying(): boolean {
+    return this.pendingCartOperation === 'applyCoupon';
+  }
+
+  isCouponRemoving(): boolean {
+    return this.pendingCartOperation === 'removeCoupon';
+  }
+
+  beginCartOperation(
+    operation: 'applyCoupon' | 'removeCoupon'
+  ): boolean {
+    if (
+      this.isCartSynchronizationBlocked() ||
+      this.isCartOperationPending() ||
+      this.hasPendingCartItems()
+    ) {
+      return false;
+    }
+
+    this.pendingCartOperation = operation;
+    return true;
+  }
+
+  endCartOperation(): void {
+    this.pendingCartOperation = null;
+  }
+
+  isCartItemPending(cartId: string | number): boolean {
+    return this.isCartSynchronizationBlocked() ||
+      this.isCartOperationPending() ||
+      this.pendingCartItems.has(String(cartId));
+  }
+
+  beginCartItemOperation(
+    cartId: string | number,
+    operation: 'quantity' | 'remove' = 'quantity'
+  ): boolean {
+    const key = String(cartId);
+
+    if (
+      this.isCartSynchronizationBlocked() ||
+      this.isCartOperationPending() ||
+      this.pendingCartItems.has(key)
+    ) {
+      return false;
+    }
+
+    this.pendingCartItems.set(key, operation);
+    return true;
+  }
+
+  isCartItemRemoving(cartId: string | number): boolean {
+    return this.pendingCartItems.get(String(cartId)) === 'remove';
+  }
+
+  isCartItemUpdatingQuantity(cartId: string | number): boolean {
+    return this.pendingCartItems.get(String(cartId)) === 'quantity';
+  }
+
+  endCartItemOperation(cartId: string | number): void {
+    this.pendingCartItems.delete(String(cartId));
+  }
+
   
   constructor(
-    public _authService: AuthService, 
+    public _authService: AuthService,
     public _http: HttpClient
-  ) {}
+  ) {
+    this.observeCartSession();
+  }
+
+  private observeCartSession(): void {
+    combineLatest([
+      this._authService.user,
+      this._authService.userGuest
+    ]).subscribe(([user, userGuest]) => {
+      let identity: string | null = null;
+
+      if (user) {
+        if (user._id != null) {
+          identity = `user:${user._id}`;
+        }
+      } else if (userGuest?.session_id) {
+        identity = `guest:${userGuest.session_id}`;
+      }
+
+      this.updateCartSessionIdentity(identity);
+    });
+  }
 
 
   /**
@@ -42,6 +222,15 @@ export class CartService {
       listCart.unshift(DATACART);
     }
     this.cart.next(listCart);
+  }
+
+  // Publish a complete server-confirmed cart in one emission.
+  replaceCart(carts: any[]): void {
+    if (!Array.isArray(carts)) {
+      throw new Error('Invalid cart response');
+    }
+
+    this.cart.next([...carts]);
   }
 
   resetCart() {
@@ -84,8 +273,9 @@ export class CartService {
 
   listCarts(user_id:any): Observable<CartResponse> {
     this.loadingSubject.next(true);
+    let headers = new HttpHeaders({'token': this._authService.token});
     let URL = URL_SERVICE+"cart/list?user_id="+user_id; 
-    return this._http.get<CartResponse>(URL).pipe(
+    return this._http.get<CartResponse>(URL, {headers}).pipe(
       finalize(() => this.loadingSubject.next(false))
     );
   }

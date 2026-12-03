@@ -1,0 +1,241 @@
+/* Minicart - Product items */
+
+#minicart-drawer .minicart-content .item {
+    padding: 24px 0;
+    margin: 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+#minicart-drawer .item > .d-flex.flex-row:first-child {
+    gap: 16px;
+}
+
+#minicart-drawer .item > .d-flex.flex-row:first-child > div:first-child {
+    flex: 0 0 120px;
+    min-width: 0;
+}
+
+#minicart-drawer .item > .d-flex.flex-row:first-child > div:nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+#minicart-drawer .item .product-image {
+    display: block;
+    width: 100%;
+    max-width: none;
+    border-radius: 0 !important;
+    background: #e4e2df;
+    overflow: hidden;
+}
+
+#minicart-drawer .item .product-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+#minicart-drawer .item .product-details {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+}
+
+#minicart-drawer .item .product-title {
+    font-size: 15px;
+    font-weight: 700 !important;
+    text-transform: none !important;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+#minicart-drawer .item .price-small {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#minicart-drawer .item .variant-cart {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#minicart-drawer .item .variant-cart > span:first-child {
+    min-width: 64px;
+}
+
+#minicart-drawer .item .qtyField {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    box-sizing: border-box;
+    width: 132px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+#minicart-drawer .item .qtyField .qtyBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: static;
+    width: 100%;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+#minicart-drawer .item .qtyField .qty {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #111;
+    font-size: 14px;
+    font-weight: 500 !important;
+    text-align: center;
+    opacity: 1;
+    box-shadow: none;
+}
+
+#minicart-drawer .item .remove {
+    color: #555;
+    padding: 8px 0 0;
+    font-size: 12px;
+    text-decoration: underline;
+}
+
+#minicart-drawer .item .remove:hover {
+    color: #111;
+}
+
+
+/* Quantity transaction feedback */
+#minicart-drawer .item .qtyField {
+    position: relative;
+}
+
+#minicart-drawer .item .qtyField.ld-quantity-pending .qty {
+    visibility: hidden;
+}
+
+#minicart-drawer .item .qtyField .qtyBtn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+#minicart-drawer .item .qtyField .ld-quantity-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    box-sizing: border-box;
+    border: 2px solid #d4d4d4;
+    border-top-color: #111;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: ld-minicart-quantity-spin 0.7s linear infinite;
+}
+
+@keyframes ld-minicart-quantity-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #minicart-drawer .item .qtyField .ld-quantity-spinner {
+        animation: none;
+    }
+}
+
+
+/* Remove transaction feedback */
+#minicart-drawer .item .remove.ld-remove-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#minicart-drawer .item .remove.ld-remove-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#minicart-drawer .item .remove .ld-remove-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid #d4d4d4;
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: ld-minicart-quantity-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #minicart-drawer .item .remove .ld-remove-spinner {
+        animation: none;
+    }
+}
+
+/* Minicart remove action alignment */
+#minicart-drawer .item > .d-flex.flex-row:last-child {
+    display: flex;
+    align-items: center;
+}
+
+#minicart-drawer .item > .d-flex.flex-row:last-child > div {
+    display: flex;
+    align-items: center;
+}
+
+#minicart-drawer .item > .d-flex.flex-row:last-child a,
+#minicart-drawer .item > .d-flex.flex-row:last-child .ld-remove-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    height: 24px;
+    min-height: 24px;
+    line-height: 24px;
+    font-size: 13px;
+    font-weight: 400;
+    margin: 0;
+    padding: 0;
+    vertical-align: middle;
+}
+
+#minicart-drawer .item .ld-remove-action {
+    background: transparent;
+    border: 0;
+}

@@ -5,22 +5,28 @@ import { ProductSliderSkeletonComponent } from './product-slider-skeleton/produc
 import { ProductSingleSkeletonComponent } from './product-single-skeleton/product-single-skeleton.component';
 import { ProductDetailSkeletonComponent } from './product-detail-skeleton/product-detail-skeleton.component';
 import { ProductGridSkeletonComponent } from './product-grid-skeleton/product-grid-skeleton.component';
+import { CartSkeletonComponent } from './cart-skeleton/cart-skeleton.component';
+import { MinicartSkeletonComponent } from './minicart-skeleton/minicart-skeleton.component';
 
 @NgModule({
   declarations: [
     ProductSliderSkeletonComponent,
     ProductSingleSkeletonComponent,
     ProductDetailSkeletonComponent,
-    ProductGridSkeletonComponent
+    ProductGridSkeletonComponent,
+    CartSkeletonComponent,
+    MinicartSkeletonComponent
   ],
   imports: [
     CommonModule
   ],
   exports: [
+    CartSkeletonComponent,
     ProductSliderSkeletonComponent,
     ProductSingleSkeletonComponent,
     ProductDetailSkeletonComponent,
-    ProductGridSkeletonComponent
+    ProductGridSkeletonComponent,
+    MinicartSkeletonComponent
   ]
 })
 export class SkeletonsModule { }

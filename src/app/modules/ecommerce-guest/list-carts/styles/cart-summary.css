@@ -178,3 +178,65 @@
     outline: 2px solid #111;
     outline-offset: 2px;
 }
+
+/* PERF-02.05 - Cart synchronization recovery */
+
+.ld-cart-sync-notice {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f5f5f5;
+    border: 1px solid #e5e5e5;
+}
+
+.ld-cart-sync-title {
+    display: block;
+    margin-bottom: 8px;
+    color: #111;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ld-cart-sync-description {
+    margin: 0 0 16px;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ld-cart-sync-retry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #111;
+    border-radius: 0;
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.ld-cart-sync-retry:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.ld-cart-sync-retry:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
+}
+
+/* PERF-02.05 - Checkout transaction protection */
+
+.ld-cart-checkout.ld-checkout-disabled,
+.ld-cart-sticky-button.ld-checkout-disabled {
+    background: #e5e5e5;
+    border-color: #e5e5e5;
+    color: #777;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-decoration: none;
+}

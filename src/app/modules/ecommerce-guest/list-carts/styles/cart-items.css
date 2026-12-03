@@ -202,3 +202,84 @@
 .ld-cart-item-remove {
     padding: 4px 0;
 }
+
+
+/* Quantity transaction feedback */
+.ld-cart-item .ld-cart-quantity {
+    position: relative;
+}
+
+.ld-cart-item .ld-cart-quantity.ld-quantity-pending .qty {
+    visibility: hidden;
+}
+
+.ld-cart-item .ld-cart-quantity .qtyBtn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ld-cart-item .ld-cart-quantity .ld-quantity-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    box-sizing: border-box;
+    border: 2px solid #d4d4d4;
+    border-top-color: #111;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: ld-cart-quantity-spin 0.7s linear infinite;
+}
+
+@keyframes ld-cart-quantity-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-cart-item .ld-cart-quantity .ld-quantity-spinner {
+        animation: none;
+    }
+}
+
+
+/* Remove transaction feedback */
+.ld-cart-item .ld-cart-item-remove.ld-remove-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ld-cart-item .ld-cart-item-remove.ld-remove-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ld-cart-item .ld-cart-item-remove .ld-remove-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid #d4d4d4;
+    border-top-color: #111;
+    border-radius: 50%;
+    animation: ld-cart-quantity-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-cart-item .ld-cart-item-remove .ld-remove-spinner {
+        animation: none;
+    }
+}

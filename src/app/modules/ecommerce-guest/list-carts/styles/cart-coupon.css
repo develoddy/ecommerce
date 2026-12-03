@@ -124,3 +124,50 @@
     outline: 2px solid #111;
     outline-offset: 2px;
 }
+
+/* PERF-02.05 - Coupon transactional processing */
+
+.ld-coupon-apply,
+.ld-coupon-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ld-coupon-spinner {
+    display: inline-block;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ld-coupon-spin 0.7s linear infinite;
+}
+
+.ld-coupon-apply[aria-busy="true"],
+.ld-coupon-remove[aria-busy="true"] {
+    cursor: wait;
+}
+
+.ld-coupon-remove:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ld-coupon-remove[aria-busy="true"] {
+    cursor: wait;
+}
+
+@keyframes ld-coupon-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-coupon-spinner {
+        animation: none;
+    }
+}
