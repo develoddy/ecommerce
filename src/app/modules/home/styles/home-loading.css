@@ -1,0 +1,43 @@
+/* PERF-02: Home progressive loading */
+
+.home-loading-content {
+  width: 100%;
+}
+
+.home-hero-skeleton {
+  width: 100%;
+  height: 100vh;
+  background-color: #e4e2df;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.home-hero-skeleton-title,
+.home-hero-skeleton-subtitle,
+.home-hero-skeleton-button {
+  background-color: #cfccc8;
+}
+
+.home-hero-skeleton-title {
+  width: 38%;
+  max-width: 480px;
+  height: 24px;
+  border-radius: 2px;
+}
+
+.home-hero-skeleton-subtitle {
+  width: 26%;
+  max-width: 320px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.home-hero-skeleton-button {
+  width: 140px;
+  height: 42px;
+  margin-top: 12px;
+}

@@ -89,8 +89,8 @@
     },
     "search": {
       "label": "Buscar",
-      "title": "Busca tu outfit developer 🕶",
-      "placeholder": "Buscar en LujanDev.",
+      "title": "Encuentra tu próximo build.",
+      "placeholder": "Buscar productos...",
       "all_categories": "Todas las categorías",
       "trending": "Tendencias actuales:",
       "result_found": "resultado encontrado",
@@ -194,8 +194,8 @@
       }
     },
     "product_grid": {
-      "meta": "HECHO DE BUGS,<br>DEPLOYS Y DEMASIADAS HORAS.",
-      "description": "Diseños nacidos de lo que pasa mientras construyes y envías software.",
+      "meta": "001 / LA PRIMERA COLECCIÓN",
+      "description": "Bugs reales. Builds reales. Demasiadas noches en vela.",
       "best_seller": "Mejor Vendido",
       "available_sizes": "Tallas disponibles:",
       "out_of_stock": "Sin stock",
@@ -832,5 +832,28 @@
     "final_price": "Precio final",
     "price": "Precio",
     "back_to_purchases": "Volver a mis compras"
+  },
+  "catalog": {
+    "filters": {
+      "title": "Filtros",
+      "active_one": "{{count}} activo",
+      "active_many": "{{count}} activos",
+      "close": "Cerrar filtros",
+      "search": "Buscar",
+      "search_placeholder": "Buscar productos...",
+      "categories": "Categorías",
+      "sizes": "Tallas",
+      "colors": "Colores",
+      "price": "Precio",
+      "min": "Mínimo",
+      "max": "Máximo",
+      "apply": "Aplicar filtro",
+      "offers": "Ofertas",
+      "discount_only": "Solo productos con descuento",
+      "new_products": "Productos nuevos",
+      "clear": "Limpiar filtros",
+      "results_one": "{{count}} producto encontrado",
+      "results_many": "{{count}} productos encontrados"
+    }
   }
 }

@@ -16,7 +16,14 @@ import { AnalyticsService } from 'src/app/services/analytics.service';
 @Component({
   selector: 'app-product-grid',
   templateUrl: './product-grid.component.html',
-  styleUrls: ['./product-grid.component.scss'],
+  styleUrls: [
+    './styles/product-grid-base.scss',
+    './styles/product-grid-editorial.scss',
+    './styles/product-grid-controls.scss',
+    './styles/product-grid-actions.scss',
+    './styles/product-grid-swatches.scss',
+    './styles/product-grid-responsive.scss'
+  ],
   encapsulation: ViewEncapsulation.None
 })
 export class ProductGridComponent implements OnChanges, OnDestroy {

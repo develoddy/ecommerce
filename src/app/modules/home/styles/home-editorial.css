@@ -1,0 +1,58 @@
+/* LUJANDEV — FROM THE BUILD DESKTOP CTA V4.1.6 */
+
+.from-build-banner {
+  position: relative;
+}
+
+.from-build-desktop-cta {
+  position: absolute;
+  left: 3.7%;
+  top: 82%;
+  width: 15%;
+  height: 9%;
+  z-index: 10;
+  display: block;
+  cursor: pointer;
+}
+
+.from-build-desktop-cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* LUJANDEV — FOOTER SEAM V4.2.1 */
+
+/* Transición editorial entre Brand Message y Footer */
+#page-content.home-page-content {
+  margin-bottom: 0;
+}
+
+/* LUJANDEV — FEATURED BUILD CONTRAST V4.2.2 */
+
+.destination-section:not(:has(.lujandev-manifesto)) {
+  background-color: #ffffff !important;
+}
+
+.destination-section:not(:has(.lujandev-manifesto)) .about-details {
+  color: #171717 !important;
+}
+
+.destination-section:not(:has(.lujandev-manifesto)) .about-details h2,
+.destination-section:not(:has(.lujandev-manifesto)) .about-details p,
+.destination-section:not(:has(.lujandev-manifesto)) .from-build-label {
+  color: #171717 !important;
+}
+
+/* LUJANDEV — FEATURED BUILD SPACING V4.2.6 */
+
+.destination-section:not(:has(.lujandev-manifesto)) {
+  padding-top: 0 !important;
+}
+
+/* Featured Build typography */
+.featured-build-title {
+  font-size: clamp(32px, 3vw, 52px);
+  line-height: .98;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}

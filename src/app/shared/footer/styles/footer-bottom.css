@@ -1,0 +1,123 @@
+/* ============================================
+   FOOTER BOTTOM - EDITORIAL LEGAL SECTION
+   ============================================ */
+.footer-bottom-luxury {
+  background: #0A0A0A;
+  padding: 3rem 0 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footer-bottom-luxury .container-fluid {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+/* ============================================
+   LEGAL INFO SECTION
+   ============================================ */
+.footer-legal-section {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.company-name-luxury {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 0.5rem 0;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.company-details-luxury {
+  font-size: 0.75rem;
+  color: #999999;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================
+   SEPARATOR LINE
+   ============================================ */
+.footer-separator-luxury {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin-bottom: 2rem;
+}
+
+/* ============================================
+   BOTTOM ROW - COPYRIGHT & LEGAL LINKS
+   ============================================ */
+.footer-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.copyright-luxury {
+  font-size: 0.75rem;
+  color: #999999;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================
+   LEGAL LINKS - EDITORIAL STYLE
+   ============================================ */
+.legal-links-luxury {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.legal-links-luxury li {
+  margin: 0;
+}
+
+.legal-links-luxury a {
+  color: #999999;
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 300;
+  transition: all 0.3s ease;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+
+.legal-links-luxury a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.6);
+  transition: width 0.3s ease;
+}
+
+.legal-links-luxury a:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.legal-links-luxury a:hover::after {
+  width: 100%;
+}
+
+
+.luxury-footer .footer-bottom-luxury {
+  padding: 24px 0;
+}
+
+.luxury-footer .footer-legal-section {
+  margin-bottom: 24px;
+}
+
+.luxury-footer .legal-links-luxury {
+  gap: 24px;
+}

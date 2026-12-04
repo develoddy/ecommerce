@@ -1,0 +1,90 @@
+.input-group {
+  position: relative;
+
+  input.form-control {
+    padding-right: 120px; /* espacio para el botón */
+
+    // Prevenir que el autocompletado del navegador tape el botón
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0px 1000px transparent inset;
+      -webkit-text-fill-color: #fff;
+      transition: background-color 5000s ease-in-out 0s;
+      border-bottom: 1px solid #fff !important;
+    }
+  }
+
+  .btn-subscribe {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 12px;
+    height: 100%;
+    line-height: 1;
+    z-index: 10; // Asegurar que siempre esté encima del autocompletado
+
+    &:hover {
+      color: #ccc;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+
+.build-continues-newsletter-label {
+  margin-bottom: 26px !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: .13em;
+  line-height: 1.5 !important;
+  text-transform: uppercase;
+}
+
+form .input-group {
+  min-height: 56px;
+  border-bottom: 1px solid #888;
+}
+
+form input.form-control {
+  min-height: 56px;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 14px !important;
+  color: #fff !important;
+  padding: 0 175px 0 0 !important;
+}
+
+form input.form-control::placeholder {
+  color: #888 !important;
+  opacity: 1;
+}
+
+form .btn-subscribe {
+  right: 0 !important;
+  padding: 0 !important;
+  color: #fff !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: color .25s ease !important;
+}
+
+form .btn-subscribe:hover {
+  color: #aaa !important;
+  background: transparent !important;
+}

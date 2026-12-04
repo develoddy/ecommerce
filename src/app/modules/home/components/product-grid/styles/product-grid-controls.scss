@@ -1,0 +1,54 @@
+/* LUJANDEV — PREMIUM GRID CONTROLS START */
+
+/* Aplicación limitada a DROP 001 */
+.drop-editorial-controls .grid-options {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.drop-editorial-controls .grid-options .icon-mode {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  margin: 0;
+  background: transparent !important;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 180ms ease, background-color 180ms ease;
+}
+
+.drop-editorial-controls .grid-options .icon-mode::before,
+.drop-editorial-controls .grid-options .icon-mode::after {
+  content: none !important;
+}
+
+
+
+.drop-editorial-controls .grid-options .icon-mode .premium-grid-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.drop-editorial-controls .grid-options .icon-mode.active {
+  opacity: 1;
+  background: #f3f3f3 !important;
+}
+
+.drop-editorial-controls .grid-options .icon-mode:hover {
+  opacity: 1;
+}
+
+.drop-editorial-controls .grid-options .icon-mode:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}

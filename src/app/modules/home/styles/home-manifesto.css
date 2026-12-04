@@ -1,0 +1,71 @@
+/* LUJANDEV — MANIFESTO EDITORIAL V4.1.5 START */
+
+.destination-section:has(.lujandev-manifesto) {
+  background: #fff !important;
+  padding: 100px 0 !important;
+}
+
+.lujandev-manifesto {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.lujandev-manifesto > .container {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+}
+
+.lujandev-manifesto .manifesto-label {
+  display: block;
+  margin-bottom: 28px;
+  color: #777;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.lujandev-manifesto .manifesto-title {
+  margin: 0 auto 36px;
+  color: #111;
+  font-size: clamp(36px, 4.5vw, 72px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+}
+
+.lujandev-manifesto .manifesto-lead {
+  margin: 0 auto 16px;
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lujandev-manifesto .manifesto-copy {
+  max-width: 480px;
+  margin: 0 auto 30px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.lujandev-manifesto .manifesto-link {
+  display: inline-block;
+  color: #111;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  border-bottom: 1px solid #111;
+  padding-bottom: 5px;
+}
+
+
+/* LUJANDEV — MANIFESTO EDITORIAL V4.1.5 END */

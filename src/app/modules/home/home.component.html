@@ -42,7 +42,7 @@
 
   <ng-template #homeProducts>
   <ng-container *ngIf="ourProducts && ourProducts.length > 0; else emptyState">
-    <div id="page-content">
+    <div id="page-content" class="home-page-content">
 
       <!-- Body Container -->
       <ng-container *ngIf="sliders && sliders.length > 0">
@@ -54,38 +54,6 @@
         ></app-slider-home>
         <!--End Home Slideshow-->
       </ng-container>
-
-      <!--Featured Content-->
-      <div class="destination-section section">
-          <div class="container-fluid px-0">
-              <div class="row align-items-center">
-                  <div class="col-12 col-sm-12 col-md-6 order-2 order-md-2">
-                      <div class="about-details px-50 py-5">
-                          <span class="from-build-label">{{ 'home.featured_build.label' | translate }}</span>
-                          <h2 class="mb-3 fw-bold" style="font-size: clamp(32px, 3vw, 52px);line-height: .98;font-weight: 700;letter-spacing: -0.04em;" [innerHTML]="'home.featured_build.title' | translate"></h2>
-                          <p>
-                            {{ 'home.featured_build.subtitle' | translate }}
-                          </p>
-                          <p [innerHTML]="'home.featured_build.description' | translate"></p>
-                          <a
-                            *ngIf="allShirtsCategory" 
-                            [routerLink]="['/', country, locale, 'shop', 'filter-products', allShirtsCategory.slug, allShirtsCategory._id]"
-                            class="btn btn-lg mt20">
-                            {{ 'home.featured_build.cta' | translate }}
-                          </a>
-                      </div>
-                  </div>
-                  <div class="col-12 col-sm-12 col-md-6 order-1 order-md-1">
-                      <div class="about-images mt-md-0">
-                          <div class="row g-3">
-                              <img class="rounded-0 blur-up lazyloaded" data-src="assets/images/about/localhost-history.webp" src="assets/images/about/localhost-history.webp" alt="about" width="700" height="827">
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>
-      </div>
-      <!-- End Featured Content-->
 
       <!-- Drop 001 -->
       <ng-container>
@@ -150,6 +118,38 @@
           </app-product-grid>
         </ng-container>
       </ng-container>
+
+      <!--Featured Content-->
+      <div class="destination-section section">
+          <div class="container-fluid px-0">
+              <div class="row align-items-center">
+                  <div class="col-12 col-sm-12 col-md-6 order-2 order-md-2">
+                      <div class="about-details px-50 py-5">
+                          <span class="from-build-label">{{ 'home.featured_build.label' | translate }}</span>
+                          <h2 class="mb-3 fw-bold featured-build-title" [innerHTML]="'home.featured_build.title' | translate"></h2>
+                          <p>
+                            {{ 'home.featured_build.subtitle' | translate }}
+                          </p>
+                          <p [innerHTML]="'home.featured_build.description' | translate"></p>
+                          <a
+                            *ngIf="allShirtsCategory"
+                            [routerLink]="['/', country, locale, 'shop', 'filter-products', allShirtsCategory.slug, allShirtsCategory._id]"
+                            class="btn btn-lg mt20">
+                            {{ 'home.featured_build.cta' | translate }}
+                          </a>
+                      </div>
+                  </div>
+                  <div class="col-12 col-sm-12 col-md-6 order-1 order-md-1">
+                      <div class="about-images mt-md-0">
+                          <div class="row g-3">
+                              <img class="rounded-0 blur-up lazyloaded" data-src="assets/images/about/localhost-history.webp" src="assets/images/about/localhost-history.webp" alt="about" width="700" height="827">
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      <!-- End Featured Content-->
 
       <!-- Collection banner -->
       <ng-container *ngIf="categories && categories.length > 0">
@@ -866,43 +866,7 @@
       </div>
       <!-- End Merch LujanDev Content-->
 
-      <!-- Parallax Banner Hoodie -->
-      <div class="parallax-banner-style1">
-        <div class="hero hero-large hero-overlay bg-size from-build-banner">
-          <a
-            class="from-build-desktop-cta"
-            [routerLink]="['/', country, locale, 'shop', 'filter-products']"
-            aria-label="Explore DROP 001">
-          </a>
-        </div>
-
-        <section class="from-build-mobile">
-          <div class="from-build-mobile-image"></div>
-
-          <div class="from-build-mobile-content">
-            <span>FROM THE BUILD / 003</span>
-
-            <h2>
-              BUILT BEFORE<br>
-              IT WAS MERCH.
-            </h2>
-
-            <p>
-              Bugs. Deploys. Late nights.<br>
-              Broken builds.
-            </p>
-
-            <p>
-              <strong>DROP 001</strong> came from all of it.
-            </p>
-
-            <a [routerLink]="['/', country, locale, 'shop', 'filter-products']">
-              EXPLORE DROP 001 →
-            </a>
-          </div>
-        </section>
-      </div>
-      <!-- End Parallax Banner -->
+      <app-brand-message [isMobile]="isMobile" [isDesktop]="isDesktop"></app-brand-message>
 
       <!--Blog Post-->
       <section class="section home-blog-post d-none" *ngIf="besProducts && besProducts.length > 0">
@@ -992,7 +956,6 @@
       <!--End Service Section-->
 
       <!-- Storytelling / Brand Message -->
-      <app-brand-message [isMobile]="isMobile" [isDesktop]="isDesktop"></app-brand-message>
       <!-- End Storytelling / Brand Message -->
     </div>
   <!-- End Body Container -->

@@ -1,0 +1,6 @@
+/* LUJANDEV — Home commercial buttons */
+:host ::ng-deep .btn-dark-ld,
+:host ::ng-deep .btn {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

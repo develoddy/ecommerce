@@ -1,0 +1,13 @@
+/* Styles for checkout-only logo */
+.checkout-logo-header .logo img {
+  max-width: 230px;
+  max-height: 100px;
+}
+
+
+
+/* LUJANDEV — HEADER BACKGROUND V4.2.3 */
+
+header {
+  background-color: #ffffff !important;
+}

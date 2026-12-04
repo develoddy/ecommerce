@@ -89,8 +89,8 @@
     },
     "search": {
       "label": "Search",
-      "title": "Find your developer outfit 🕶",
-      "placeholder": "Search in LujanDev.",
+      "title": "Find your next build.",
+      "placeholder": "Search products...",
       "all_categories": "All categories",
       "trending": "Trending now:",
       "result_found": "result found",
@@ -194,8 +194,8 @@
       }
     },
     "product_grid": {
-      "meta": "BUILT FROM BUGS,<br>DEPLOYS AND WAY TOO MANY HOURS.",
-      "description": "Designs born from what happens while building and shipping software.",
+      "meta": "001 / THE FIRST COLLECTION",
+      "description": "Real bugs. Real builds. Real late nights.",
       "best_seller": "Best Seller",
       "available_sizes": "Available sizes:",
       "out_of_stock": "Out of stock",
@@ -832,5 +832,28 @@
     "final_price": "Final price",
     "price": "Price",
     "back_to_purchases": "Back to my purchases"
+  },
+  "catalog": {
+    "filters": {
+      "title": "Filters",
+      "active_one": "{{count}} active",
+      "active_many": "{{count}} active",
+      "close": "Close filters",
+      "search": "Search",
+      "search_placeholder": "Search products...",
+      "categories": "Categories",
+      "sizes": "Sizes",
+      "colors": "Colors",
+      "price": "Price",
+      "min": "Min",
+      "max": "Max",
+      "apply": "Apply filter",
+      "offers": "Offers",
+      "discount_only": "Sale items only",
+      "new_products": "New arrivals",
+      "clear": "Clear filters",
+      "results_one": "{{count}} product found",
+      "results_many": "{{count}} products found"
+    }
   }
 }

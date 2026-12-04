@@ -1,0 +1,179 @@
+/* Responsive */
+@media (max-width: 768px) {
+  .empty-state-container {
+    min-height: 50vh;
+    padding: 3rem 1.5rem;
+  }
+
+  .empty-icon {
+    width: 90px;
+    height: 90px;
+  }
+
+  .empty-title {
+    font-size: 1.4rem;
+  }
+
+  .empty-description {
+    font-size: 1rem;
+  }
+
+  .empty-subtitle {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .empty-state-container {
+    min-height: 40vh;
+    padding: 2rem 1rem;
+  }
+
+  .empty-icon {
+    width: 70px;
+    height: 70px;
+  }
+
+  .empty-title {
+    font-size: 1.25rem;
+  }
+
+  .empty-description {
+    font-size: 0.95rem;
+  }
+
+  .empty-subtitle {
+    font-size: 0.85rem;
+  }
+}
+
+/* LUJANDEV — FEATURED BUILD EDITORIAL V4.1.2 START */
+@media (max-width: 767px) {
+  .destination-section .about-details {
+    padding: 36px 24px !important;
+  }
+
+  .destination-section .from-build-label {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase;
+  }
+
+  .destination-section .about-details h2 {
+    font-size: clamp(28px, 7vw, 34px) !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.035em !important;
+    margin-bottom: 16px !important;
+  }
+
+  .destination-section .about-details p {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+
+  .destination-section .about-details a.btn {
+    padding: 12px 18px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    border-radius: 0 !important;
+  }
+}
+/* LUJANDEV — FEATURED BUILD EDITORIAL V4.1.2 END */
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .destination-section:has(.lujandev-manifesto) {
+    padding: 76px 0 !important;
+  }
+
+  .lujandev-manifesto .manifesto-title {
+    font-size: clamp(36px, 5vw, 52px);
+  }
+}
+
+@media (max-width: 767px) {
+  .destination-section:has(.lujandev-manifesto) {
+    padding: 64px 0 !important;
+  }
+
+  .lujandev-manifesto {
+    padding: 0 12px;
+  }
+
+  .lujandev-manifesto .manifesto-label {
+    font-size: 10px;
+    margin-bottom: 24px;
+  }
+
+  .lujandev-manifesto .manifesto-title {
+    font-size: clamp(25px, 7vw, 36px);
+    line-height: 1.06;
+    letter-spacing: -.045em;
+    margin-bottom: 28px;
+  }
+
+  .lujandev-manifesto .manifesto-lead {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .lujandev-manifesto .manifesto-copy {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 26px;
+  }
+
+  .lujandev-manifesto .manifesto-link {
+    font-size: 10px;
+  }
+}
+/* LUJANDEV — FROM THE BUILD V4.1.6 START */
+
+@media (max-width: 767px) {
+  .from-build-mobile-content {
+    padding-top: 30px !important;
+    padding-bottom: 32px !important;
+  }
+
+  .from-build-mobile-content h2 {
+    margin-bottom: 22px !important;
+  }
+
+  .from-build-mobile-content p {
+    margin-bottom: 14px !important;
+  }
+
+  .from-build-mobile-content a {
+    margin-top: 18px !important;
+  }
+}
+
+/* LUJANDEV — FROM THE BUILD V4.1.6 END */
+
+@media (max-width: 767px) {
+  .from-build-desktop-cta {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-hero-skeleton {
+    gap: 12px;
+  }
+
+  .home-hero-skeleton-title {
+    width: 65%;
+    height: 20px;
+  }
+
+  .home-hero-skeleton-subtitle {
+    width: 45%;
+    height: 10px;
+  }
+
+  .home-hero-skeleton-button {
+    width: 120px;
+    height: 38px;
+  }
+}

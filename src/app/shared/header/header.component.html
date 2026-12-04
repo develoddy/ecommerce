@@ -608,10 +608,10 @@
                             </a>
                             <!-- <span class="HeaderSearchBox_text__gst9O">Buscar</span> -->
                         </div>
-                        <div class="search-drawer offcanvas offcanvas-top" tabindex="-1" id="search-drawer">
+                        <div class="search-drawer offcanvas offcanvas-top" tabindex="-1" id="search-drawer" aria-labelledby="search-drawer-title">
                             <div class="container">
-                                <div class="search-header d-flex-center justify-content-between mb-3">
-                                    <h3 class="title m-0 text-uppercase">{{ 'header.search.title' | translate }}</h3>
+                                <div class="search-header">
+                                    <h3 class="search-title" id="search-drawer-title">{{ 'header.search.title' | translate }}</h3>
                                     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
                                         aria-label="Close"></button>
                                 </div>
@@ -627,13 +627,13 @@
                                                 </select>
                                             </div>
                                             <div class="input-box d-flex fl-1">
-                                                <input type="text" class="input-text border-end-0"
+                                                <input type="text" class="input-text"
                                                     [(ngModel)]="search_product" 
                                                     (ngModelChange)="searchProduct()" 
                                                     (keyup.enter)="searchProduct()" 
                                                     #filter
                                                     name="prod-search" id="prod-search" placeholder="{{ 'header.search.placeholder' | translate }}" value="" 
-                                                    style="border-bottom-left-radius: 8px; border-top-left-radius: 8px;"/>
+                                                    [attr.aria-label]="'header.search.placeholder' | translate"/>
                                                 <button type="submit"
                                                     class="action search d-flex-justify-center btn rounded-start-0">
                                                     <i class="icon anm anm-search-l"></i>
@@ -654,16 +654,18 @@
                                         <!--End Search popular-->
                                         <!--Search products-->
                                         <div class="search-products" *ngIf="products_search && products_search.length > 0">
-                                            <div class="search-results-header mb-3 pb-2 border-bottom">
-                                                <h6 class="mb-0 text-muted">{{ products_search.length }} {{ products_search.length === 1 ? ('header.search.result_found' | translate) : ('header.search.results_found' | translate) }}</h6>
+                                            <div class="search-results-header" aria-live="polite">
+                                                <h6 class="search-results-count">{{ products_search.length }} {{ products_search.length === 1 ? ('header.search.result_found' | translate) : ('header.search.results_found' | translate) }}</h6>
                                             </div>
                                             <div class="search-results-list">
-                                                <div class="search-item" *ngFor="let product of products_search" 
+                                                <div class="search-item" *ngFor="let product of products_search"
+                                                     role="link" tabindex="0"
+                                                     (keydown.enter)="navigateToProduct(product.slug, product.campaing_discount?.id)"
                                                      (click)="navigateToProduct(product.slug, product.campaing_discount?.id)">
                                                     <div class="search-item-content">
                                                         <div class="search-item-image">
-                                                            <img class="blur-up lazyload"
-                                                                [attr.data-src]="product.imagen"
+                                                            <img loading="lazy" decoding="async"
+                                                                width="80" height="100"
                                                                 [src]="product.imagen" 
                                                                 alt="{{ product.title }}"
                                                                 title="{{ product.title }}" />
@@ -671,8 +673,8 @@
                                                         </div>
                                                         <div class="search-item-details text-start">
                                                             <h6 class="search-item-title">{{ product.title }}</h6>
-                                                            <div class="search-item-category text-muted" *ngIf="product.categorie">
-                                                                <i class="icon anm anm-tag-l me-1"></i>{{ product.categorie.title }}
+                                                            <div class="search-item-category" *ngIf="product.categorie">
+                                                                {{ product.categorie.title }}
                                                             </div>
                                                             <div class="search-item-price">
                                                                 <span class="price-old" *ngIf="product.campaing_discount">{{ euro }}{{ product.price_usd }}</span>
@@ -686,10 +688,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="search-no-results text-center py-5" *ngIf="search_product && search_product.length > 1 && (!products_search || products_search.length === 0)">
+                                        <div class="search-no-results text-center" *ngIf="search_product && search_product.length > 1 && (!products_search || products_search.length === 0)">
                                             <i class="icon anm anm-search-l search-empty-icon mb-3"></i>
                                             <h5 class="mb-2">{{ 'header.search.no_results' | translate }}</h5>
-                                            <p class="text-muted">{{ 'header.search.try_other_keywords' | translate }}</p>
+                                            <p class="search-empty-copy">{{ 'header.search.try_other_keywords' | translate }}</p>
                                         </div>
                                         <!--End Search products-->
                                     </form>
