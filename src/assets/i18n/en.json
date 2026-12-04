@@ -582,6 +582,7 @@
   "store_editorial": {
     "hero": {
       "eyebrow": "THE DEVELOPER COLLECTION",
+      "exploreStore": "Explore the store",
       "titleLine1": "Designed for",
       "titleLine2": "those who build.",
       "categoriesLabel": "Explore collections"
