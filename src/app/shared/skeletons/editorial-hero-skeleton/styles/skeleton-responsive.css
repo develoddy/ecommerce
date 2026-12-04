@@ -1,0 +1,41 @@
+/* LUJANDEV - Editorial Skeleton Responsive */
+
+@media (max-width: 767px) {
+  .editorial-skeleton {
+    padding: 60px 20px;
+  }
+
+  .skeleton-eyebrow {
+    height: 10px;
+  }
+
+  .skeleton-heading {
+    gap: 10px;
+  }
+
+  .skeleton-heading-line {
+    height: clamp(44px, 11vw, 70px);
+  }
+
+  .skeleton-categories {
+    gap: clamp(8px, 3vw, 14px);
+    margin-top: 32px;
+  }
+
+  .skeleton-categories span {
+    flex: 1;
+    max-width: 80px;
+    height: 24px;
+  }
+}
+
+
+@media (max-width: 767px) {
+  .skeleton-store-cta {
+    margin-top: 24px;
+  }
+
+  .skeleton-categories {
+    margin-top: 20px;
+  }
+}

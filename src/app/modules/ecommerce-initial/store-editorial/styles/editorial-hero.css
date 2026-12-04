@@ -1,0 +1,191 @@
+.editorial-hero-categories button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+
+.editorial-hero {
+  position: relative;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 760px;
+  min-height: calc(100svh - 76px);
+
+  padding: 80px 24px;
+
+  background-color: #6b5347;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  overflow: hidden;
+}
+
+.editorial-hero-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.editorial-hero-content {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 1100px;
+
+  color: #fff;
+  text-align: center;
+}
+
+.editorial-eyebrow {
+  margin-bottom: 20px;
+
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+
+.editorial-hero h1 {
+  margin: 0;
+
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(54px, 7.5vw, 112px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.editorial-hero-categories {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 36px;
+
+  margin-top: 44px;
+}
+
+.editorial-hero-categories button {
+  padding: 8px 0;
+
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.editorial-hero-categories button:hover {
+  border-bottom-width: 2px;
+}
+
+.editorial-page .editorial-hero {
+  position: relative;
+  background-color: #4c392f;
+  background-image: none;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+
+.editorial-page .editorial-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.editorial-page .editorial-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+
+
+/* DYNAMIC EDITORIAL BANNER */
+
+.editorial-hero-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.editorial-hero-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.editorial-page .editorial-hero-overlay {
+  z-index: 1;
+}
+
+.editorial-page .editorial-hero-content {
+  z-index: 2;
+}
+
+/* Editorial commercial CTA */
+
+.editorial-store-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  margin-top: 32px;
+  padding: 14px 28px;
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: 0;
+  background: #fff;
+  color: #171717;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 180ms ease,
+              color 180ms ease;
+}
+
+.editorial-store-cta:hover {
+  background: transparent;
+  color: #fff;
+  text-decoration: none;
+}
+
+.editorial-store-cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+.editorial-hero-categories {
+  margin-top: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-store-cta {
+    transition: none;
+  }
+}

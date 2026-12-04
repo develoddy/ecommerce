@@ -19,7 +19,13 @@ export type StoreEditorialCategory =
 @Component({
   selector: 'app-store-editorial',
   templateUrl: './store-editorial.component.html',
-  styleUrls: ['./store-editorial.component.css']
+  styleUrls: [
+    './styles/editorial-layout.css',
+    './styles/editorial-hero.css',
+    './styles/editorial-newsletter.css',
+    './styles/editorial-campaigns.css',
+    './styles/editorial-responsive.css'
+  ]
 })
 export class StoreEditorialComponent implements OnInit, OnDestroy {
 
@@ -374,9 +380,11 @@ export class StoreEditorialComponent implements OnInit, OnDestroy {
       });
   }
 
+  get storeHomeUrl(): string {
+    return `${this.localizationService.routePrefix}/home`;
+  }
+
   openStore(): void {
-    this.router.navigateByUrl(
-      `${this.localizationService.routePrefix}/home`
-    );
+    this.router.navigateByUrl(this.storeHomeUrl);
   }
 }

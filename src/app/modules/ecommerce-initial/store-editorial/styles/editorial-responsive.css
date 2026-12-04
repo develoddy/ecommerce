@@ -1,0 +1,93 @@
+@media (max-width: 767px) {
+
+
+.editorial-nav {
+    display: none;
+  }
+
+
+.editorial-header-actions button {
+    font-size: 10px;
+  }
+
+  .editorial-hero {
+    min-height: calc(100svh - 64px);
+    padding: 60px 20px;
+
+    background-position: center;
+  }
+
+  .editorial-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+  }
+
+  .editorial-hero h1 {
+    font-size: clamp(44px, 11vw, 70px);
+    line-height: 1.05;
+  }
+
+  .editorial-hero-categories {
+    flex-wrap: nowrap;
+    gap: clamp(8px, 3vw, 14px);
+    margin-top: 32px;
+    max-width: 100%;
+  }
+
+  .editorial-hero-categories button {
+    flex-shrink: 0;
+    font-size: clamp(10px, 3vw, 12px) !important;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  .editorial-newsletter {
+    padding: 42px 20px;
+  }
+
+}
+
+@media (max-width: 767px) {
+  .editorial-page .editorial-hero {
+    background-position: 40% center;
+  }
+
+  .editorial-page .editorial-hero-overlay {
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (max-width: 767px) {
+  .editorial-hero-picture img {
+    object-position: 40% center;
+  }
+}
+
+@media (max-width: 767px) {
+  .editorial-newsletter-form {
+    max-width: 400px;
+  }
+
+  .editorial-newsletter-fields {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .editorial-newsletter-form .editorial-newsletter-cta {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .editorial-store-cta {
+    margin-top: 24px;
+    min-height: 48px;
+    padding: 12px 24px;
+    font-size: 11px;
+  }
+
+  .editorial-hero-categories {
+    margin-top: 20px;
+  }
+}
