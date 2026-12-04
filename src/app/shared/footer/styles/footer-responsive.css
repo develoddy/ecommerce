@@ -1,0 +1,312 @@
+/* ============================================
+   RESPONSIVE DESIGN - MOBILE FIRST LUXURY
+   ============================================ */
+
+/* Large Desktop - Maximum Luxury Spacing */
+@media (min-width: 1400px) {
+  .footer-main .container-fluid,
+  .newsletter-section .container-fluid,
+  .footer-bottom-luxury .container-fluid {
+    padding: 0 4rem;
+  }
+
+  .footer-logo-img {
+    max-width: 200px;
+  }
+
+  .footer-columns-grid {
+    gap: 5rem;
+  }
+
+  .footer-main {
+    padding: 7rem 0;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .footer-logo-img {
+    max-width: 170px;
+  }
+
+  .footer-columns-grid {
+    gap: 3.5rem;
+  }
+}
+
+/* Tablet Landscape */
+@media (max-width: 991px) {
+  .footer-columns-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem;
+    row-gap: 3.5rem;
+  }
+
+  .footer-main {
+    padding: 5rem 0;
+  }
+
+  .footer-logo-section {
+    margin-bottom: 4rem;
+  }
+}
+
+/* Tablet Portrait */
+@media (max-width: 992px) {
+  .footer-main .container-fluid,
+  .newsletter-section .container-fluid,
+  .footer-bottom-luxury .container-fluid {
+    padding: 0 2rem;
+  }
+
+  .footer-logo-img {
+    max-width: 150px;
+  }
+
+  .footer-columns-grid {
+    gap: 2.5rem;
+    row-gap: 3rem;
+  }
+
+  .newsletter-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 3rem;
+  }
+
+  .newsletter-text {
+    text-align: center;
+  }
+
+  .newsletter-form {
+    max-width: 100%;
+  }
+
+  .newsletter-title {
+    font-size: 1.75rem;
+  }
+
+  .country-selector-luxury {
+    max-width: 100%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .footer-main {
+    padding: 4rem 0;
+  }
+
+  .footer-main .container-fluid,
+  .newsletter-section .container-fluid,
+  .footer-bottom-luxury .container-fluid {
+    padding: 0 1.5rem;
+  }
+
+  .footer-logo-section {
+    margin-bottom: 3rem;
+  }
+
+  .footer-logo-img {
+    max-width: 130px;
+  }
+
+  .footer-divider-line {
+    margin-bottom: 3rem;
+  }
+
+  .footer-columns-grid {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .footer-column-title {
+    margin-bottom: 1.5rem;
+  }
+
+  .newsletter-section {
+    padding: 3.5rem 0;
+  }
+
+  .newsletter-title {
+    font-size: 1.5rem;
+  }
+
+  .newsletter-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .input-group {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .newsletter-button {
+    width: 100%;
+  }
+
+  .footer-bottom-luxury {
+    padding: 2.5rem 0 2rem;
+  }
+
+  .footer-bottom-row {
+    flex-direction: column;
+    text-align: center;
+    gap: 1.5rem;
+  }
+
+  .legal-links-luxury {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .footer-legal-section {
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+  .footer-main {
+    padding: 3rem 0;
+  }
+
+  .footer-logo-img {
+    max-width: 110px;
+  }
+
+  .footer-column-title {
+    font-size: 0.7rem;
+  }
+
+  .footer-column-links a,
+  .footer-link-btn {
+    font-size: 0.85rem;
+  }
+
+  .social-links-luxury {
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .newsletter-title {
+    font-size: 1.25rem;
+  }
+
+  .copyright-luxury,
+  .legal-links-luxury a,
+  .company-details-luxury {
+    font-size: 0.7rem;
+  }
+}
+
+
+@media (min-width: 769px) and (max-width: 991px) {
+  .luxury-footer .footer-columns-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .luxury-footer .footer-main {
+    padding: 32px 0 40px;
+  }
+
+  .luxury-footer .footer-main .container-fluid,
+  .luxury-footer .footer-bottom-luxury .container-fluid {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .luxury-footer .footer-logo-section {
+    margin-bottom: 28px;
+  }
+
+  .luxury-footer .footer-logo-img {
+    max-width: 130px;
+  }
+
+  .luxury-footer .footer-divider-line {
+    margin-bottom: 28px;
+  }
+
+  .luxury-footer .footer-columns-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 36px;
+  }
+
+  .luxury-footer .footer-column-title {
+    font-size: 10px;
+    margin-bottom: 18px;
+  }
+
+  .luxury-footer .footer-column-links a,
+  .luxury-footer .footer-link-btn {
+    font-size: 12px;
+  }
+
+  .luxury-footer .country-selector-luxury {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+
+  .luxury-footer .country-name-luxury {
+    font-size: 12px;
+  }
+
+  .luxury-footer .country-lang-luxury {
+    font-size: 11px;
+  }
+
+  .luxury-footer .social-links-luxury {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .luxury-footer .footer-bottom-row {
+    gap: 20px;
+  }
+
+  .luxury-footer .legal-links-luxury {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px 20px;
+  }
+}
+
+/* LUJANDEV — FOOTER MOBILE BALANCE V4.2.1 */
+
+@media (max-width: 768px) {
+  .luxury-footer .footer-main .container-fluid,
+  .luxury-footer .footer-bottom-luxury .container-fluid {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .luxury-footer .footer-columns-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: 24px !important;
+    row-gap: 32px !important;
+    justify-content: stretch !important;
+  }
+
+  .luxury-footer .footer-columns-grid > * {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .luxury-footer .footer-column-title {
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: .1em;
+  }
+
+  .luxury-footer .country-selector-luxury {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -5,16 +5,15 @@
               <h2>{{ 'home.collection_banners.title' | translate }}</h2>
             </div>                      
             <div class="collection-banner-grid">
-                <div class="row sp-row">
+                <div class="category-grid">
                   <!-- Iterar sobre las categorías -->
                   <ng-container *ngFor="let cat of categories; let i = index">
-                    <div class="col-6 col-sm-6 col-md-6 col-lg-6 collection-banner-item p-0">
-                      <div class="collection-item sp-col">
+                    <div class="collection-banner-item">
+                      <div class="collection-item">
                         <a [routerLink]="['/', country, locale, 'shop', 'filter-products', cat.slug, cat._id]" class="zoom-scal">
                           <div class="img">
                             <img 
-                              class="blur-up lazyload"
-                              [attr.data-src]="cat.imagen_home"
+                              loading="lazy" decoding="async"
                               [src]="cat.imagen_home"
                               [alt]="cat.title"
                               [title]="cat.title"

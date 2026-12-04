@@ -27,13 +27,11 @@
                 [isMobile]="isMobile" 
                 [products]="products" 
                 [currentGridView]="currentGridView"
-                (openSidebar)="openSidebar()" 
                 (sortProducts)="onSortProducts($event)"
                 (gridViewChange)="setGridView($event)">
             </app-toolbar>
 
             <app-sidebar-filter
-                [noneSidebar]="noneSidebar"
                 [categories]="categories"
                 [variedades]="variedades"
                 [coloresDisponibles]="coloresDisponibles"
@@ -45,7 +43,6 @@
                 [locale]="locale"
                 [country]="country"
                 [products]="products"
-                (closeSidebar)="closeSidebar()"
                 (clearFilters)="clearFilters()"
                 (selectedVariedad)="selectedVariedad($event)"
                 (toggleColor)="toggleColor($event)"

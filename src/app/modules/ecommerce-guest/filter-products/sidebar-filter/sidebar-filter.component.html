@@ -1,25 +1,28 @@
-<div class="sidebar sidebar-bg filterbar enterprise-sidebar" [class.active]="!noneSidebar">
+<div id="catalog-filter-drawer"
+     class="enterprise-sidebar offcanvas offcanvas-start"
+     tabindex="-1"
+     aria-labelledby="catalog-filter-title">
     <!-- Header del Sidebar -->
     <div class="sidebar-header d-flex align-items-center justify-content-between p-3 border-bottom">
-        <h3 class="sidebar-title mb-0">
-            <i class="icon anm anm-search-plus me-2"></i>Filtros
+        <h3 id="catalog-filter-title" class="sidebar-title mb-0">
+            {{ 'catalog.filters.title' | translate }}
         </h3>
         <div class="d-flex align-items-center gap-2">
-            <span class="filter-count badge bg-primary" *ngIf="activeFiltersCount > 0">
-                {{activeFiltersCount}} activos
+            <span class="filter-count" *ngIf="activeFiltersCount > 0">
+                {{ (activeFiltersCount === 1 ? 'catalog.filters.active_one' : 'catalog.filters.active_many') | translate:{count: activeFiltersCount} }}
             </span>
-            <button class="btn btn-sm btn-outline-secondary" (click)="closeSidebar.emit()">
+            <button type="button" class="filter-close" [attr.aria-label]="'catalog.filters.close' | translate" data-bs-dismiss="offcanvas">
                 <i class="icon anm anm-times-r"></i>
             </button>
         </div>
     </div>
 
     <div class="sidebar-body">
-        <!-- Búsqueda Rápida -->
+        <!-- Buscar -->
         <div class="filter-section border-bottom">
             <div class="filter-header" (click)="toggleSection('search')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-search-l me-2"></i>Búsqueda Rápida
+                    {{ 'catalog.filters.search' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['search'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -28,7 +31,7 @@
                     <input 
                         type="text" 
                         class="form-control search-input"
-                        placeholder="Buscar productos..."
+                        [placeholder]="'catalog.filters.search_placeholder' | translate"
                         [(ngModel)]="searchQuery"
                         (input)="onSearchChange($event)"
                     >
@@ -41,7 +44,7 @@
         <div class="filter-section border-bottom" *ngIf="categories && categories.length > 0">
             <div class="filter-header" (click)="toggleSection('categories')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-list-l me-2"></i>Categorías
+                    {{ 'catalog.filters.categories' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['categories'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -70,7 +73,7 @@
         <div class="filter-section border-bottom" *ngIf="variedades && variedades.length > 0">
             <div class="filter-header" (click)="toggleSection('sizes')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-angle-right-l me-2"></i>Tallas
+                    {{ 'catalog.filters.sizes' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['sizes'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -94,7 +97,7 @@
         <div class="filter-section border-bottom" *ngIf="coloresDisponibles && coloresDisponibles.length > 0">
             <div class="filter-header" (click)="toggleSection('colors')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-times-circle me-2"></i>Colores
+                    {{ 'catalog.filters.colors' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['colors'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -120,7 +123,7 @@
         <div class="filter-section border-bottom">
             <div class="filter-header" (click)="toggleSection('price')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-dollar me-2"></i>Precio
+                    {{ 'catalog.filters.price' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['price'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -133,7 +136,7 @@
                     </div>
                     <div class="price-inputs row g-2 mb-3">
                         <div class="col-6">
-                            <label class="form-label small">Mínimo</label>
+                            <label class="form-label small">{{ 'catalog.filters.min' | translate }}</label>
                             <input 
                                 type="number" 
                                 class="form-control form-control-sm"
@@ -143,7 +146,7 @@
                             >
                         </div>
                         <div class="col-6">
-                            <label class="form-label small">Máximo</label>
+                            <label class="form-label small">{{ 'catalog.filters.max' | translate }}</label>
                             <input 
                                 type="number" 
                                 class="form-control form-control-sm"
@@ -154,11 +157,11 @@
                         </div>
                     </div>
                     <button 
-                        class="btn btn-outline-primary btn-sm w-100"
+                        type="button" class="filter-action"
                         (click)="applyPriceFilter()"
                         [disabled]="!priceRange.min || !priceRange.max"
                     >
-                        <i class="icon anm anm-search-l me-1"></i>Aplicar Filtro
+                        <i class="icon anm anm-search-l me-1"></i>{{ 'catalog.filters.apply' | translate }}
                     </button>
                 </div>
             </div>
@@ -168,7 +171,7 @@
         <div class="filter-section border-bottom">
             <div class="filter-header" (click)="toggleSection('offers')">
                 <h4 class="filter-title">
-                    <i class="icon anm anm-tag me-2"></i>Ofertas
+                    {{ 'catalog.filters.offers' | translate }}
                 </h4>
                 <i class="icon anm" [ngClass]="expandedSections['offers'] ? 'anm-angle-up-l' : 'anm-angle-down-l'"></i>
             </div>
@@ -183,7 +186,7 @@
                             (change)="onDiscountFilterChange($event)"
                         >
                         <label class="form-check-label" for="filter-discount">
-                            <i class="icon anm anm-tag text-danger me-1"></i>Solo productos con descuento
+                            {{ 'catalog.filters.discount_only' | translate }}
                         </label>
                     </div>
                     <div class="form-check">
@@ -195,7 +198,7 @@
                             (change)="onNewFilterChange($event)"
                         >
                         <label class="form-check-label" for="filter-new">
-                            <i class="icon anm anm-star text-warning me-1"></i>Productos nuevos
+                            {{ 'catalog.filters.new_products' | translate }}
                         </label>
                     </div>
                 </div>
@@ -207,14 +210,14 @@
     <div class="sidebar-footer border-top p-3">
         <div class="d-grid gap-2">
             <button 
-                class="btn btn-outline-secondary btn-sm"
+                type="button" class="filter-action"
                 (click)="onClearFilters()"
                 [disabled]="!filtersApplied"
             >
-                <i class="icon anm anm-times-l me-1"></i>Limpiar Filtros
+                <i class="icon anm anm-times-l me-1"></i>{{ 'catalog.filters.clear' | translate }}
             </button>
-            <div class="filter-summary text-muted small text-center" *ngIf="filteredProductsCount >= 0">
-                <i class="icon anm anm-info me-1"></i>{{filteredProductsCount}} productos encontrados
+            <div class="filter-summary" *ngIf="filteredProductsCount >= 0">
+                <i class="icon anm anm-info me-1"></i>{{ (filteredProductsCount === 1 ? 'catalog.filters.results_one' : 'catalog.filters.results_many') | translate:{count: filteredProductsCount} }}
             </div>
         </div>
     </div>

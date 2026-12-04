@@ -110,10 +110,24 @@
                     <div #carousel class="carousel-track">
                         <ng-container *ngFor="let item of uniqueGalerias">
                             <div class="carousel-slide">
-                                <img
-                                [src]="item.imagen"
-                                alt="{{ product_selected.title }} - {{ item.color || 'vista del producto' }}"
-                                />
+                                <button
+                                    type="button"
+                                    class="ld-desktop-gallery-image prlightbox"
+                                    [attr.data-gallery-src]="item.imagen"
+                                    [attr.aria-label]="product_selected.title + ' — Zoom'">
+                                    <img
+                                        [src]="item.imagen"
+                                        alt="{{ product_selected.title }} - {{ item.color || 'vista del producto' }}"
+                                    />
+                                    <span class="ld-desktop-gallery-zoom" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24"
+                                             fill="none" stroke="currentColor"
+                                             stroke-width="1.5" stroke-linecap="round">
+                                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                                            <path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"></path>
+                                        </svg>
+                                    </span>
+                                </button>
                             </div>
                         </ng-container>
                     </div>

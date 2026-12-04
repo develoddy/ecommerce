@@ -1,0 +1,198 @@
+/* ============================================
+   FOOTER COLUMNS GRID - LUXURY SPACING
+   ============================================ */
+.footer-columns-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4rem;
+  align-items: start;
+}
+
+.footer-column {
+  min-width: 0;
+}
+
+/* ============================================
+   COLUMN TITLES - EDITORIAL TYPOGRAPHY
+   ============================================ */
+.footer-column-title {
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #FFFFFF;
+  margin: 0 0 2rem 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ============================================
+   COLUMN LINKS - MINIMALIST STYLE
+   ============================================ */
+.footer-column-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-column-links li {
+  margin-bottom: 1rem;
+}
+
+.footer-column-links a,
+.footer-link-btn {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 300;
+  transition: all 0.3s ease;
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+
+.footer-column-links a::after,
+.footer-link-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: #FFFFFF;
+  transition: width 0.3s ease;
+}
+
+.footer-column-links a:hover,
+.footer-link-btn:hover {
+  color: #FFFFFF;
+}
+
+.footer-column-links a:hover::after,
+.footer-link-btn:hover::after {
+  width: 100%;
+}
+
+/* ============================================
+   COUNTRY SELECTOR - LUXURY EDITION
+   ============================================ */
+.country-selector-luxury {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  width: 100%;
+  max-width: 240px;
+}
+
+.country-selector-luxury:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.country-selector-luxury svg {
+  flex-shrink: 0;
+  fill: rgba(255, 255, 255, 0.6);
+  transition: fill 0.3s ease;
+}
+
+.country-selector-luxury:hover svg {
+  fill: rgba(255, 255, 255, 0.9);
+}
+
+.country-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 0.15rem;
+}
+
+.country-name-luxury {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #FFFFFF;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.country-lang-luxury {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.02em;
+}
+
+/* ============================================
+   SOCIAL LINKS - MINIMAL LUXURY ICONS
+   ============================================ */
+.social-links-luxury {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.social-links-luxury li {
+  margin: 0;
+}
+
+.social-links-luxury a {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+  border-radius: 50%;
+}
+
+.social-links-luxury a svg {
+  fill: rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+}
+
+.social-links-luxury a:hover {
+  transform: scale(1.1);
+}
+
+.social-links-luxury a:hover svg {
+  fill: #FFFFFF;
+}
+
+
+.luxury-footer .footer-columns-grid {
+  gap: 32px;
+}
+
+.luxury-footer .footer-column-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  margin-bottom: 24px;
+}
+
+.luxury-footer .footer-column-links a,
+.luxury-footer .footer-link-btn {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #B3B3B3;
+}
+
+.luxury-footer .footer-column-links li {
+  margin-bottom: 12px;
+}

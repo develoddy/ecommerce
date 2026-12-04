@@ -1,0 +1,45 @@
+/* LUJANDEV — Filter Actions */
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 20px 24px !important;
+  background: #fff;
+  border-top: 1px solid #e5e5e5 !important;
+}
+
+.enterprise-sidebar .filter-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid #111;
+  border-radius: 0;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.enterprise-sidebar .filter-action:hover:not(:disabled) {
+  background: #333;
+  border-color: #333;
+}
+
+.enterprise-sidebar .filter-action:disabled {
+  background: #f2f2f2;
+  border-color: #ddd;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.filter-summary {
+  margin-top: 4px;
+  color: #666;
+  font-size: 12px;
+  text-align: center;
+}

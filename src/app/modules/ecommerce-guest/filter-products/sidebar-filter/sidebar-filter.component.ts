@@ -5,7 +5,13 @@ import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-sidebar-filter',
   templateUrl: './sidebar-filter.component.html',
-  styleUrls: ['./sidebar-filter.component.css']
+  styleUrls: [
+    './styles/filter-layout.css',
+    './styles/filter-sections.css',
+    './styles/filter-controls.css',
+    './styles/filter-footer.css',
+    './styles/filter-responsive.css'
+  ]
 })
 export class SidebarFilterComponent implements OnInit, OnDestroy {
   @Output() filterByPrice: EventEmitter<string> = new EventEmitter<string>();
@@ -14,7 +20,6 @@ export class SidebarFilterComponent implements OnInit, OnDestroy {
   @Output() discountFilter: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() newFilter: EventEmitter<boolean> = new EventEmitter<boolean>();
   
-  @Input() noneSidebar: boolean = true;
   @Input() categories: any[] = [];
   @Input() variedades: any[] = [];
   @Input() coloresDisponibles: any[] = [];
@@ -27,7 +32,6 @@ export class SidebarFilterComponent implements OnInit, OnDestroy {
   @Input() country: string = '';
   @Input() products: any[] = [];
   
-  @Output() closeSidebar = new EventEmitter<void>();
   @Output() clearFilters = new EventEmitter<void>();
   @Output() selectedVariedad = new EventEmitter<any>();
   @Output() toggleColor = new EventEmitter<string>();

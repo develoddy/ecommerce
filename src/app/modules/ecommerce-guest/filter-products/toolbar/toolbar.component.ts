@@ -9,7 +9,6 @@ export class ToolbarComponent implements OnChanges {
   @Input() isDesktop: boolean = false;
   @Input() isMobile: boolean = false;
   @Input() products: any[] = [];
-  @Output() openSidebar = new EventEmitter<void>();
   @Output() sortProducts = new EventEmitter<string>();
   @Input() currentGridView: any = { columns: 3 }; // Valor por defecto
   @Output() gridViewChange = new EventEmitter<number>();

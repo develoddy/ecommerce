@@ -1,0 +1,51 @@
+/* LUJANDEV — Filter Responsive */
+
+@media (max-width: 767px) {
+  #catalog-filter-drawer {
+    width: 285px;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .sidebar-header {
+    min-height: 64px;
+    padding: 12px 20px !important;
+  }
+
+  .sidebar-title {
+    font-size: 16px;
+  }
+
+  .filter-header {
+    padding: 16px 20px;
+  }
+
+  .filter-content {
+    padding: 0 20px 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px !important;
+    padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .filter-header,
+  .sidebar-header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .filter-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .loading-spinner {
+    animation: none;
+  }
+}

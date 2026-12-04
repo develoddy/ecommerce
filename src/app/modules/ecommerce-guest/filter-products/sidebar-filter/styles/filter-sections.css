@@ -1,0 +1,90 @@
+/* LUJANDEV — Filter Sections */
+
+.filter-section {
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5 !important;
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 18px 24px;
+  cursor: pointer;
+  user-select: none;
+  color: #111;
+}
+
+.filter-header:hover {
+  background: #fafafa;
+}
+
+.filter-title {
+  margin: 0;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.filter-content {
+  display: none;
+  padding: 0 24px 24px;
+}
+
+.filter-content.expanded {
+  display: block;
+}
+
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-options .form-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0;
+  margin: 0;
+}
+
+.filter-options .form-check-input {
+  position: static;
+  float: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid #999;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.filter-options .form-check-input:checked {
+  background-color: #111;
+  border-color: #111;
+}
+
+.filter-options .form-check-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #222;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.product-count {
+  color: #666;
+  font-size: 12px;
+  margin-left: 8px;
+}

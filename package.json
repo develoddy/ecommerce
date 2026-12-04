@@ -4,8 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng serve --host localhost --port 5001",
-    "build": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng build && npm run minify-css",
-    "build:prod": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng build --configuration production && npm run minify-css",
+    "build": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng build",
+    "build:prod": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng build --configuration production",
     "watch": "node --max-old-space-size=4096 node_modules/@angular/cli/bin/ng build --watch --configuration development",
     "test": "ng test",
     "minify-css": "cleancss -o src/assets/css/style.min.css src/assets/css/style.css"

@@ -1726,7 +1726,8 @@ function pswp($) {
                 image[index].src = value.src;
             });
 
-            var currentSrc = $('#zoompro').attr('src');
+            var currentSrc = $(this).attr('data-gallery-src') ||
+                $('#zoompro').attr('src');
             var currentIndex = items.findIndex(function(item) {
                 return item.src === currentSrc;
             });

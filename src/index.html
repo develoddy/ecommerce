@@ -54,7 +54,14 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="assets/css/plugins.css">
-  <link rel="stylesheet" href="assets/css/vendor/photoswipe.min.css">
+  <!-- PhotoSwipe: non-blocking stylesheet -->
+  <link rel="stylesheet"
+        href="assets/css/vendor/photoswipe.min.css"
+        media="print"
+        onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="assets/css/vendor/photoswipe.min.css">
+  </noscript>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
 

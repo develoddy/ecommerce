@@ -1073,7 +1073,7 @@
     .from-build-mobile-image {
         width: 100%;
         aspect-ratio: 4 / 5;
-        background-image: url('/assets/images/parallax/from-the-build-mobile.png');
+        background-image: url('/assets/images/parallax/from-the-build-mobile.webp');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;

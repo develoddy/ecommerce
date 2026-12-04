@@ -37,7 +37,10 @@ declare function menuProductSlider($: any): any;
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: [
-    './header.component.css',
+    './styles/header-layout.css',
+    './styles/header-search.css',
+    './styles/header-responsive.css',
+    './styles/header-mobile-menu.css',
     './styles/minicart-layout.css',
     './styles/minicart-items.css',
     './styles/minicart-summary.css',
@@ -848,10 +851,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   private checkDeviceType(): void {
-    const width = window.innerWidth;
-    this.isMobile = width <= 480;
-    this.isTablet = width > 480 && width <= 768;
-    this.isDesktop = width > 768;
+    this.isMobile = !window.matchMedia('(min-width: 768px)').matches;
+    this.isDesktop = window.matchMedia('(min-width: 992px)').matches;
+    this.isTablet = !this.isMobile && !this.isDesktop;
 
     // Ajusta el tamaño de la imagen según el tipo de dispositivo
     if (this.isMobile) {
@@ -900,12 +902,14 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
       );
     }
 
-    // Add window resize listener to close mobile menu on desktop
+    // Keep responsive state synchronized with CSS breakpoints
     this.subscriptions.add(
       fromEvent(window, 'resize').pipe(
         debounceTime(100)
       ).subscribe(() => {
-        if (window.innerWidth >= 992 && this.isMobileMenuOpen) {
+        this.checkDeviceType();
+
+        if (this.isDesktop && this.isMobileMenuOpen) {
           this.closeMobileMenuAndOverlay();
         }
       })

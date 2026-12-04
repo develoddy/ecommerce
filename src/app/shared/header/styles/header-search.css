@@ -1,0 +1,258 @@
+/* LUJANDEV — Premium Search Experience */
+
+#search-drawer {
+  background: #fff;
+  color: #111;
+}
+
+#search-drawer > .container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* Editorial heading */
+
+#search-drawer .search-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+#search-drawer .search-title {
+  margin: 0;
+  color: #111;
+  font-size: clamp(20px, 2.5vw, 30px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+#search-drawer .btn-close {
+  flex-shrink: 0;
+}
+
+/* Search field */
+
+#search-drawer .searchField {
+  margin: 0;
+}
+
+#search-drawer .input-box {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #111;
+}
+
+#search-drawer #prod-search {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font-size: 16px;
+  box-shadow: none;
+}
+
+#search-drawer #prod-search::placeholder {
+  color: #767676;
+}
+
+#search-drawer .input-box:focus-within {
+  outline: 1px solid #111;
+}
+
+#search-drawer .input-box .action.search {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  min-height: 54px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #111;
+  color: #fff;
+}
+
+/* Results */
+
+#search-drawer .search-products {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+#search-drawer .search-results-header {
+  padding: 0 0 12px;
+  margin: 0;
+  border-bottom: 1px solid #dedede;
+  text-align: left;
+}
+
+#search-drawer .search-results-count {
+  margin: 0;
+  color: #666;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+#search-drawer .search-results-list {
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #bbb transparent;
+}
+
+/* Product row */
+
+#search-drawer .search-item {
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid #e8e8e8;
+  border-radius: 0;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color .18s ease;
+}
+
+#search-drawer .search-item:hover {
+  background: #f7f7f7;
+}
+
+#search-drawer .search-item:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -2px;
+}
+
+#search-drawer .search-item-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#search-drawer .search-item-image {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  height: 100px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #f2f2f2;
+}
+
+#search-drawer .search-item-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#search-drawer .search-badge-sale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 6px;
+  border-radius: 0;
+  background: #111;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Product information */
+
+#search-drawer .search-item-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+#search-drawer .search-item-title {
+  margin: 0;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#search-drawer .search-item-category {
+  order: -1;
+  margin: 0;
+  color: #666;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+#search-drawer .search-item-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#search-drawer .price-old {
+  color: #767676;
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+#search-drawer .price-current {
+  color: #111;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#search-drawer .search-item-arrow {
+  flex-shrink: 0;
+  width: 24px;
+  color: #555;
+  text-align: center;
+}
+
+/* Empty and loading states */
+
+#search-drawer .search-no-results {
+  padding: 40px 16px;
+}
+
+#search-drawer .search-empty-icon {
+  display: block;
+  color: #777;
+  font-size: 30px;
+}
+
+#search-drawer .search-no-results h5 {
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#search-drawer .search-empty-copy,
+#search-drawer .search-loading {
+  color: #666;
+  font-size: 14px;
+}

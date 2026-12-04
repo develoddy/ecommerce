@@ -8,7 +8,13 @@ import { CompanyInfoService } from 'src/app/services/company-info.service';
 @Component({
   selector: 'app-footer',
   templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.css']
+  styleUrls: [
+    './styles/footer-layout.css',
+    './styles/footer-newsletter.css',
+    './styles/footer-navigation.css',
+    './styles/footer-bottom.css',
+    './styles/footer-responsive.css'
+  ]
 })
 export class FooterComponent implements OnInit {
 

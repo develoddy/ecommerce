@@ -8,7 +8,11 @@ declare var $: any;
 @Component({
   selector: 'app-brand-message',
   templateUrl: './brand-message.component.html',
-  styleUrls: ['./brand-message.component.scss']
+  styleUrls: [
+    './styles/brand-message-layout.scss',
+    './styles/brand-message-newsletter.scss',
+    './styles/brand-message-responsive.scss'
+  ]
 })
 export class BrandMessageComponent implements OnInit, OnDestroy {
   

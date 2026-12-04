@@ -1,0 +1,145 @@
+/* LUJANDEV — Filter Controls */
+
+.search-container {
+  position: relative;
+}
+
+.search-container .search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 12px 12px 42px;
+  border: 1px solid #bdbdbd;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  pointer-events: none;
+}
+
+.size-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.size-button {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.size-button:hover {
+  border-color: #111;
+}
+
+.size-button.active {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.color-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.color-swatch.selected {
+  outline: 1px solid #111;
+  outline-offset: 3px;
+}
+
+.color-check {
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+.price-range-display {
+  padding: 16px;
+  background: #f4f4f4;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+}
+
+.price-value {
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.price-separator {
+  margin: 0 12px;
+  color: #777;
+}
+
+.price-inputs label {
+  color: #555;
+  font-size: 12px;
+}
+
+.price-inputs input {
+  min-height: 44px;
+  border: 1px solid #ccc;
+  border-radius: 0;
+  color: #111;
+  font-size: 14px;
+}
+
+.enterprise-sidebar input:focus {
+  border-color: #111;
+  box-shadow: none;
+}
+
+.enterprise-sidebar button:focus-visible,
+.enterprise-sidebar input:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: #666;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #e5e5e5;
+  border-top-color: #111;
+  border-radius: 50%;
+  animation: filter-spin 1s linear infinite;
+}
+
+@keyframes filter-spin {
+  to { transform: rotate(360deg); }
+}

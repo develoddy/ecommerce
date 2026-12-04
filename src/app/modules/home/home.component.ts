@@ -47,7 +47,16 @@ declare function cleanupProductZoom($: any): any;
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css'],
+  styleUrls: [
+    './styles/home-flash-sale.css',
+    './styles/home-empty-state.css',
+    './styles/home-editorial.css',
+    './styles/home-manifesto.css',
+    './styles/home-collections.css',
+    './styles/home-loading.css',
+    './styles/home-buttons.css',
+    './styles/home-responsive.css'
+  ],
 })
 export class HomeComponent implements OnInit, OnDestroy {
   euro = '€';

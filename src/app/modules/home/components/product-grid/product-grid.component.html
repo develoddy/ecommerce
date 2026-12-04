@@ -1,14 +1,14 @@
 <div class="grid-products grid-view-items px-2 px-md-3 px-lg-4">
     
      <div class="section-header drop-editorial-header mb-0">
+        <span class="drop-meta">{{ 'home.product_grid.meta' | translate }}</span>
         <div class="drop-editorial-top">
-            <h2>DROP 001</h2>
+            <h2>DROP 001.</h2>
             <div class="drop-editorial-controls">
                 <ng-content select=".drop-toolbar"></ng-content>
             </div>
         </div>
-        <span class="drop-meta" [innerHTML]="'home.product_grid.meta' | translate"></span>
-        <p class="fw-light lh-1 fs-14">{{ 'home.product_grid.description' | translate }}</p>
+        <p class="drop-description">{{ 'home.product_grid.description' | translate }}</p>
     </div>
     <div class="row col-row product-options g-3" [ngClass]="getGridClasses()">
     <!-- <div class="product-slider-5items gp10 arwOut5 grid-product" > -->
@@ -26,9 +26,9 @@
 
                             <!-- Start Product Image -->
                             <a href="#" (click)="navigateToProduct(ourProduct.slug,ourProduct.campaing_discount?.id)" onclick="return false;" class="product-img rounded-0">
-                                <img class="primary blur-up lazyload rounded-0 w-100 h-100" 
+                                <img class="primary rounded-0 w-100 h-100"
                                      itemprop="image"
-                                     data-src="{{ ourProduct.imagen }}" 
+                                     loading="lazy" decoding="async"
                                      src="{{ ourProduct.imagen }}" 
                                      [alt]="('home.product_grid.product_image_alt' | translate: {product: ourProduct.title})" 
                                      width="625" height="608" 
@@ -36,8 +36,8 @@
                                 <!-- End Image -->
                                 <!-- Hover Image -->
                                 <ng-container *ngIf="ourProduct.imagen_two">
-                                    <img class="hover blur-up lazyload rounded-0 w-100 h-100" 
-                                         data-src="{{ ourProduct.imagen_two }}" 
+                                    <img class="hover rounded-0 w-100 h-100"
+                                         loading="lazy" decoding="async"
                                          src="{{ ourProduct.imagen_two }}" 
                                          [alt]="('home.product_grid.product_image_alt' | translate: {product: ourProduct.title})" 
                                          width="625" height="808" 

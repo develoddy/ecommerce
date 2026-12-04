@@ -63,7 +63,6 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
   isDesktopSize: boolean = window.innerWidth >= 992;
   isMobileSize: boolean = window.innerWidth < 768;
   idCategorie:any=null;
-  noneSidebar = true;
   nameCategorie = null;
   userId: any;
   selectedColors: string[] = [];
@@ -234,12 +233,6 @@ export class FilterProductsComponent implements OnInit, OnDestroy {
       );
     }
 
-  openSidebar() {
-    this.noneSidebar = false;
-  }
-  closeSidebar() {
-    this.noneSidebar = true;
-  }
 
   private subscribeToGridViewChanges(): void {
     const serviceId = (this.gridViewService as any).serviceId;

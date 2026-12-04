@@ -1,0 +1,22 @@
+/* LUJANDEV — DROP 001 FLOATING ACTIONS V4.2.7 */
+app-product-grid .grid-products .product-image .button-set.style1 {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+
+/* El corazón conserva su apariencia de botón independiente */
+app-product-grid .grid-products .product-image .button-set.style1 .wishlist {
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+
+  &:hover,
+  &:focus-visible {
+    background: #ffffff;
+    color: #111111;
+    border-color: #333333;
+  }
+}
+/* LUJANDEV — DROP 001 FLOATING ACTIONS END */
