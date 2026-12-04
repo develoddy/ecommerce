@@ -1,0 +1,176 @@
+/* LUJANDEV — Premium Header Microinteractions */
+
+/* Desktop category navigation */
+@media (min-width: 992px) {
+  .header #siteNav > li.lvl1 > a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: left calc(100% - 4px);
+    background-size: 0 1px;
+    transition: color 180ms ease, background-size 180ms ease;
+  }
+
+  .header #siteNav > li.lvl1 > a:hover,
+  .header #siteNav > li.lvl1:hover > a {
+    color: #666666;
+  }
+
+  .header #siteNav > li.lvl1 > a > i {
+    display: inline-block;
+    transition: transform 180ms ease;
+  }
+
+  .header #siteNav > li.lvl1 > a:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
+  }
+
+  .header #siteNav > li.lvl1 > a:active {
+    color: #111;
+  }
+}
+
+@media (min-width: 992px) and (hover: hover) {
+  .header #siteNav > li.lvl1:hover > a {
+    text-decoration: none;
+    background-size: calc(100% - 24px) 1px;
+  }
+
+  .header #siteNav > li.lvl1:hover > a > i {
+    transform: rotate(180deg);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .header #siteNav > li.lvl1 > a,
+  .header #siteNav > li.lvl1 > a > i {
+    transition: none;
+  }
+
+  .header #siteNav > li.lvl1:hover > a > i {
+    transform: none;
+  }
+}
+
+/* Brand logo feedback */
+.header .logo .logoImg img {
+  transition: transform 180ms ease, opacity 180ms ease;
+  transform-origin: center;
+}
+
+@media (hover: hover) {
+  .header .logo .logoImg:hover img {
+    transform: scale(1.02);
+    opacity: 0.85;
+  }
+}
+
+.header .logo .logoImg:active img {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header .logo .logoImg img {
+    transition: none;
+  }
+
+  .header .logo .logoImg:hover img,
+  .header .logo .logoImg:active img {
+    transform: none;
+  }
+}
+
+/* Desktop megamenu motion */
+@keyframes ld-header-megamenu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 992px) and (hover: hover)
+  and (prefers-reduced-motion: no-preference) {
+
+  .header #siteNav > li.lvl1.megamenu:hover
+  > .megamenu.style1 > .mmWrapper {
+    animation: ld-header-megamenu-reveal
+      200ms ease-out;
+  }
+}
+
+/* Header action feedback */
+.header .iconset .hdr-icon,
+.header .menu-icon svg {
+  transform-origin: center;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.header .iconset .menubar-label {
+  transition: color 180ms ease;
+}
+
+@media (hover: hover) {
+  .header .iconset a:hover .hdr-icon,
+  .header .menu-icon:hover svg {
+    transform: translateY(-2px);
+    opacity: 0.75;
+  }
+
+  .header .iconset a:hover .menubar-label {
+    color: #666;
+  }
+}
+
+/* Pointer and touch feedback */
+.header .iconset a:active .hdr-icon,
+.header .menu-icon:active svg {
+  transform: scale(0.88);
+  opacity: 0.85;
+}
+
+/* Keyboard accessibility */
+.header .iconset a:focus-visible,
+.header .menu-icon:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 3px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .header .iconset .hdr-icon,
+  .header .iconset .menubar-label,
+  .header .menu-icon svg {
+    transition: none;
+  }
+
+  .header .iconset a:hover .hdr-icon,
+  .header .iconset a:active .hdr-icon,
+  .header .menu-icon:hover svg,
+  .header .menu-icon:active svg {
+    transform: none;
+  }
+}
+
+/* Reactive counter feedback */
+@keyframes ld-header-counter-pulse {
+  0%, 100% {
+    scale: 1;
+  }
+
+  45% {
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header .wishlist-count,
+  .header .cart-count {
+    animation: ld-header-counter-pulse 220ms ease-out;
+  }
+}

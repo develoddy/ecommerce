@@ -472,26 +472,7 @@
 }
 /* END LUJANDEV — HEADER ACTION LABELS V4 */
 
-/* LUJANDEV — NAVIGATION HOVER V5 */
-/* Interacción editorial exclusiva de navegación desktop. */
 
-@media (min-width: 992px) {
-  .header #siteNav > li.lvl1 > a {
-    transition: color 180ms ease;
-  }
-
-  .header #siteNav > li.lvl1 > a:hover,
-  .header #siteNav > li.lvl1:hover > a {
-    color: #666666;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header #siteNav > li.lvl1 > a {
-    transition: none;
-  }
-}
-/* END LUJANDEV — NAVIGATION HOVER V5 */
 
 /* LUJANDEV — MOBILE TOP BAR COMPACT V1 */
 /* Reducir exclusivamente el espaciado vertical de la barra superior. */

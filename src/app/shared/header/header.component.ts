@@ -45,7 +45,8 @@ declare function menuProductSlider($: any): any;
     './styles/minicart-layout.css',
     './styles/minicart-items.css',
     './styles/minicart-summary.css',
-    './styles/minicart-responsive.css'
+    './styles/minicart-responsive.css',
+    './styles/header-interactions.css'
   ]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
