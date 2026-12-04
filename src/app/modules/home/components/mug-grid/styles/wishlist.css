@@ -1,0 +1,28 @@
+/* LUJANDEV — Wishlist Design Standard */
+
+.ld-wishlist-heart {
+  display: block;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  flex-shrink: 0;
+  color: #111;
+}
+
+a.btn-icon.wishlist {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+}
+
+a.btn-icon.wishlist:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}

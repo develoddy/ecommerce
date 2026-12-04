@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, finalize } from 'rxjs';
+import { BehaviorSubject, defer, finalize } from 'rxjs';
 import { AuthService } from '../../auth-profile/_services/auth.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { URL_SERVICE } from 'src/app/config/config';
 
 @Injectable({
@@ -21,15 +21,40 @@ export class WishlistService {
 
   // ----- WISHLIST ---------
 
-  changeWishlist(WISHLIST:any) {
-    let listWishlist = this.wishlist.getValue();
-    let INDEX = listWishlist.findIndex((item:any) => item._id == WISHLIST._id);
-    if (INDEX != -1) {
-      listWishlist[INDEX] = WISHLIST;
-    } else {
-      listWishlist.unshift(WISHLIST);
+  changeWishlist(WISHLIST: any) {
+    const productId = WISHLIST?.product?._id;
+
+    if (productId == null) {
+      return;
     }
-    this.wishlist.next(listWishlist);
+
+    const items = [...this.wishlist.getValue()];
+
+    const index = items.findIndex(
+      item => String(item?.product?._id) === String(productId)
+    );
+
+    if (index !== -1) {
+      items[index] = WISHLIST;
+    } else {
+      items.unshift(WISHLIST);
+    }
+
+    this.wishlist.next(items);
+  }
+
+  replaceWishlist(items: any[]): void {
+    const unique = new Map<string, any>();
+
+    for (const item of items) {
+      const productId = item?.product?._id;
+
+      if (productId != null) {
+        unique.set(String(productId), item);
+      }
+    }
+
+    this.wishlist.next(Array.from(unique.values()));
   }
 
   resetWishlist() {
@@ -37,54 +62,55 @@ export class WishlistService {
     this.wishlist.next(listWishlist);
   }
 
-  listWishlists(user_id: any, TIME_NOW:any = "", productIds: any[] = [] ) {
+  listWishlists(
+    user_id: any,
+    TIME_NOW: any = "",
+    productIds: any[] = []
+  ) {
+    return defer(() => {
+      this.loadingSubject.next(true);
 
-     // Inicia el loading
-     this.loadingSubject.next(true);
-    
-    let headers = new HttpHeaders();
-    let URL = URL_SERVICE + "wishlist/list";
+      let headers = new HttpHeaders();
+      let params = new HttpParams();
+      let URL = URL_SERVICE + "wishlist/guest";
 
-    // Si hay un user_id, significa que el usuario está autenticado
-    if (user_id) {
-        URL += "?user_id=" + user_id + "&TIME_NOW="+TIME_NOW;
+      if (user_id) {
+        URL = URL_SERVICE + "wishlist/list";
 
-        // Añadimos el token si el usuario está autenticado
         if (this._authService.token) {
-            headers = headers.set('token', this._authService.token);
+          headers = headers.set(
+            'token',
+            this._authService.token
+          );
         }
-    } else if (productIds.length > 0) {
-        // Si no hay user_id, enviamos los productIds desde el localStorage
-        URL += "?productIds=" + productIds.join(",")+ "&TIME_NOW="+TIME_NOW;;
-    }
 
-    // Realizamos la petición HTTP
-    return this._http.get(URL, { headers: headers }).pipe(
-      finalize(() => this.loadingSubject.next(false)) // Finaliza el loading cuando la llamada termina
-    );
+        params = params.set('TIME_NOW', String(TIME_NOW));
+
+      } else if (productIds.length > 0) {
+        params = params.set(
+          'productIds',
+          productIds.join(',')
+        );
+      }
+
+      return this._http.get(URL, { headers, params }).pipe(
+        finalize(() => this.loadingSubject.next(false))
+      );
+    });
   }
 
+  removeItemWishlist(WISHLIST: any) {
+    const productId = WISHLIST?.product?._id;
 
-
-
-  // listWishlist( user_id:any ) {
-  //   this.loadingSubject.next(true);
-  //   let headers = new HttpHeaders({'token': this._authService.token});
-  //   let URL = URL_SERVICE+"wishlist/list?user_id="+user_id;
-    
-  //   // Retorna la petición HTTP y finaliza el loading al terminar
-  //   return this._http.get(URL, { headers: headers }).pipe(
-  //     finalize(() => this.loadingSubject.next(false)) // Finaliza el loading cuando la llamada termina
-  //   );
-  // }
-
-  removeItemWishlist(WISHLIST:any) {
-    let listWishlist = this.wishlist.getValue();
-    let INDEX = listWishlist.findIndex((item:any) => item._id == WISHLIST._id);
-    if (INDEX != -1) {
-      listWishlist.splice(INDEX, 1);
+    if (productId == null) {
+      return;
     }
-    this.wishlist.next(listWishlist);
+
+    const items = this.wishlist.getValue().filter(
+      item => String(item?.product?._id) !== String(productId)
+    );
+
+    this.wishlist.next(items);
   }
 
   registerWishlist(data:any) {

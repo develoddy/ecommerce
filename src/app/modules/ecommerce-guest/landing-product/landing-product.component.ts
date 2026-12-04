@@ -1,3 +1,4 @@
+import { WishlistManagerService } from '../../home/_services/product/wishlist-manager.service';
 import {
   NgZone,
   ChangeDetectorRef,
@@ -66,7 +67,7 @@ declare function menuProductSlider($: any): any;
 @Component({
   selector: 'app-landing-product',
   templateUrl: './landing-product.component.html',
-  styleUrls: [
+  styleUrls: [ './styles/wishlist.css',
     './landing-product.component.css',
     './styles/product-layout.css',
     './styles/product-storytelling.css',
@@ -169,6 +170,7 @@ export class LandingProductComponent implements OnInit, OnDestroy {
 
 
   constructor(
+    public wishlistManagerService: WishlistManagerService,
     private cdRef: ChangeDetectorRef,
     public ecommerceGuestService: EcommerceGuestService,
     public ecommerceAuthService: EcommerceAuthService,
@@ -1129,43 +1131,18 @@ export class LandingProductComponent implements OnInit, OnDestroy {
   }
 
   addWishlist(product: any) {
-    if (!this.currentUser) {
-      this.errorResponse = true;
-      this.errorMessage =
-        'Por favor, autentifíquese para poder añadir el producto a favoritos';
-      return;
-    }
-
-    let data = {
-      user: this.currentUser._id,
-      product: this.product_selected._id,
-      type_discount: this.SALE_FLASH ? this.SALE_FLASH.type_discount : null,
-      discount: this.SALE_FLASH ? this.SALE_FLASH.discount : 0,
-      cantidad: $('#qty-cart').val(),
-      variedad: this.variedad_selected ? this.variedad_selected.id : null,
-      code_cupon: null,
-      code_discount: this.SALE_FLASH ? (this.SALE_FLASH._id || this.SALE_FLASH.id) : null,
-      price_unitario: this.cartOrchestratorService.calculateUnitPrice(this.product_selected, this.SALE_FLASH),
-      subtotal: this.cartOrchestratorService.calculateSubtotal(this.product_selected, $('#qty-cart').val(), this.SALE_FLASH),
-      total: this.cartOrchestratorService.calculateTotal(this.product_selected, $('#qty-cart').val(), this.SALE_FLASH),
-    };
-
-    this.wishlistService.registerWishlist(data).subscribe(
-      (resp: any) => {
-        if (resp.message == 403) {
-          this.errorResponse = true;
-          this.errorMessage = resp.message_text;
-          return;
-        } else {
-          this.wishlistService.changeWishlist(resp.wishlist);
-          alertSuccess(resp.message_text);
-        }
-      },
-      (error) => {
-        if (error.error.message == 'EL TOKEN NO ES VALIDO') {
-          this.wishlistService._authService.logout();
-        }
-      }
+    this.subscriptions.add(
+      this.wishlistManagerService.addToWishlist(
+        product,
+        this.SALE_FLASH,
+        this.locale,
+        this.country
+      ).subscribe(result => {
+        this.errorResponse = !result.success;
+        this.errorMessage = result.success
+          ? ''
+          : result.message;
+      })
     );
   }
 

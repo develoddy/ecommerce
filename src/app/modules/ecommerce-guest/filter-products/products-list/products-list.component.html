@@ -23,12 +23,12 @@
                                     <!-- Etiqueta vertical -->
                                     <span class="product-tag-vertical">DROP 001</span>
 
-                                    <!-- Corazón editorial: estado local -->
+                                    <!-- Corazón editorial: estado compartido -->
                                     <button type="button"
                                             class="ld-catalog-heart"
                                             [class.is-active]="isFavorite(product)"
                                             [attr.aria-pressed]="isFavorite(product)"
-                                            [attr.aria-label]="isFavorite(product) ? 'Quitar de favoritos temporales' : 'Marcar como favorito temporal'"
+                                            [attr.aria-label]="isFavorite(product) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
                                             (click)="toggleFavorite(product, $event)">
                                         <svg viewBox="0 0 24 24"
                                              aria-hidden="true"

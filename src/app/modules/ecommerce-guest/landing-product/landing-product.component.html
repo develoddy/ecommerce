@@ -145,7 +145,7 @@
                             {{ product_selected.title }}
                         </h1>
         <p class="infolinks d-flex-center justify-content-between">
-                            <a class="text-link wishlist fw-light" href="#" onclick="return false;" (click)="addWishlist(product_selected)"><i class="icon anm anm-heart-l"></i></a>
+                            <a class="text-link wishlist fw-light" href="#" onclick="return false;" [attr.aria-pressed]="wishlistManagerService.isFavoriteNow(product_selected?._id)" (click)="addWishlist(product_selected)"><svg class="ld-wishlist-heart" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" [attr.fill]="wishlistManagerService.isFavoriteNow(product_selected?._id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></a>
                         </p>
     </div>
     <div class="ld-pdp-story ld-pdp-story--desktop"
@@ -199,7 +199,7 @@
                                (click)="openColorsModal(); $event.stopPropagation(); $event.preventDefault()"
                                style="color: #222; font-size: 0.9rem; letter-spacing: 0.5px; transition: color 0.3s ease;"
                                onmouseover="this.style.color='#6c757d'"
-                               onmouseout="this.style.color='#222'">
+                               >
                                 <i class="icon anm anm-plus-l me-2"></i>
                                 <span>{{ 'product_detail.colors' | translate }}</span>
                             </a>
@@ -223,7 +223,7 @@
                                (click)="openSizesModal(); $event.stopPropagation(); $event.preventDefault()"
                                style="color: #222; font-size: 0.9rem; letter-spacing: 0.5px; transition: color 0.3s ease;"
                                onmouseover="this.style.color='#6c757d'"
-                               onmouseout="this.style.color='#222'">
+                               >
                                 <i class="icon anm anm-plus-l me-2"></i>
                                 <span>{{ 'product_detail.sizes' | translate }}</span>
                             </a>
@@ -441,11 +441,11 @@
                                         <a class="text-link wishlist lh-1" 
                                            href="#" 
                                            onclick="return false;" 
-                                           (click)="addWishlist(product_selected)"
+                                           [attr.aria-pressed]="wishlistManagerService.isFavoriteNow(product_selected?._id)" (click)="addWishlist(product_selected)"
                                            style="font-size: 1.5rem; color: #222; transition: color 0.3s ease;"
-                                           onmouseover="this.style.color='#dc3545'"
-                                           onmouseout="this.style.color='#222'">
-                                            <i class="icon anm anm-heart-l"></i>
+
+                                           >
+                                            <svg class="ld-wishlist-heart" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" [attr.fill]="wishlistManagerService.isFavoriteNow(product_selected?._id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
                                         </a>
                                     </div>
                                     <!-- Price -->
@@ -697,7 +697,7 @@
 
                                 <!-- Product Info link -->
                                 <p class="infolinks d-flex-center justify-content-between d-none">
-                                    <a class="text-link wishlist fw-light" href="#" onclick="return false;" (click)="addWishlist(product_selected)"><i class="icon anm anm-heart-l me-2"></i> <span>{{ 'product_detail.add_to_favorites' | translate }}</span></a>
+                                    <a class="text-link wishlist fw-light" href="#" onclick="return false;" [attr.aria-pressed]="wishlistManagerService.isFavoriteNow(product_selected?._id)" (click)="addWishlist(product_selected)"><svg class="ld-wishlist-heart me-2" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" [attr.fill]="wishlistManagerService.isFavoriteNow(product_selected?._id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> <span>{{ 'product_detail.add_to_favorites' | translate }}</span></a>
                                 </p>
                                 <!-- End Product Info link -->
                             </form>

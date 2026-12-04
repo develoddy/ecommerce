@@ -1,3 +1,4 @@
+import { WishlistManagerService } from '../../_services/product/wishlist-manager.service';
 import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation, OnDestroy } from '@angular/core';
 import { CartService } from 'src/app/modules/ecommerce-guest/_service/cart.service';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
@@ -14,7 +15,7 @@ import { AnalyticsService } from 'src/app/services/analytics.service';
 @Component({
   selector: 'app-hodie-grid',
   templateUrl: './hodie-grid.component.html',
-  styleUrls: ['./hodie-grid.component.css']
+  styleUrls: [ './styles/wishlist.css','./hodie-grid.component.css']
 })
 export class HodieGridComponent implements OnChanges, OnDestroy{
 
@@ -50,6 +51,7 @@ export class HodieGridComponent implements OnChanges, OnDestroy{
   private subscriptions: Subscription = new Subscription();
 
   constructor(
+    public wishlistManagerService: WishlistManagerService,
     private sanitizer: DomSanitizer,
     private cartService: CartService,
     private minicartService: MinicartService,
