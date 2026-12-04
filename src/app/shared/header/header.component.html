@@ -118,9 +118,9 @@
                     [ngClass]="{'col-lg-5': isDesktop, 'col-lg-6': isMobile }">
                     <nav class="navigation" id="AccessibleNav">
                         <ul id="siteNav" class="site-nav medium center">
-                            <li class="lvl1 parent megamenu text-uppercase fw-bold" *ngIf="ourProducts && ourProducts.length > 0">
+                            <li class="lvl1 parent megamenu text-uppercase fw-bold">
                                 <a href="#" onclick="return false;">{{ 'header.categories_menu.tshirts' | translate }} <i class="icon anm anm-angle-down-l"></i></a>
-                                <div class="megamenu style1">
+                                <div class="megamenu style1" *ngIf="categorieOurProducts?._id">
                                     <ul class="row grid--uniform mmWrapper">
                                         <li class="lvl-1 col-md-3 col-lg-3 w-22">
                                             <a href="#;" onclick="return false;" class="site-nav lvl-1 menu-title">{{ 'header.categories_menu.tshirts' | translate }}</a>
@@ -167,9 +167,9 @@
                                     </ul>
                                 </div>
                             </li>
-                            <li class="lvl1 parent megamenu text-uppercase fw-bold" *ngIf="hoodiesProducts && hoodiesProducts.length > 0">
+                            <li class="lvl1 parent megamenu text-uppercase fw-bold">
                                 <a href="#" onclick="return false;">{{ 'header.categories_menu.hoodies' | translate }} <i class="icon anm anm-angle-down-l"></i></a>
-                                <div class="megamenu style1">
+                                <div class="megamenu style1" *ngIf="categorieHoodies?._id">
                                     <ul class="row grid--uniform mmWrapper">
                                         <li class="lvl-1 col-md-3 col-lg-3 w-22">
                                             <a href="#;" onclick="return false;" class="site-nav lvl-1 menu-title">{{ 'header.categories_menu.hoodies' | translate }}</a>
@@ -213,9 +213,9 @@
                                     </ul>
                                 </div>
                             </li>
-                            <li class="lvl1 parent megamenu text-uppercase fw-bold" *ngIf="mugsProducts && mugsProducts.length > 0">
+                            <li class="lvl1 parent megamenu text-uppercase fw-bold">
                                 <a href="#" onclick="return false;">{{ 'header.categories_menu.mugs' | translate }} <i class="icon anm anm-angle-down-l"></i></a>
-                                <div class="megamenu style1">
+                                <div class="megamenu style1" *ngIf="categorieMugs?._id">
                                     <ul class="row grid--uniform mmWrapper">
                                         <li class="lvl-1 col-md-3 col-lg-3 w-22">
                                             <a href="#;" onclick="return false;" class="site-nav lvl-1 menu-title">{{ 'header.categories_menu.mugs' | translate }}</a>
@@ -256,9 +256,9 @@
                                     </ul>
                                 </div>
                             </li>
-                            <li class="lvl1 parent megamenu text-uppercase fw-bold" *ngIf="capsProducts && capsProducts.length > 0">
+                            <li class="lvl1 parent megamenu text-uppercase fw-bold">
                                 <a href="#" onclick="return false;">{{ 'header.categories_menu.caps' | translate }} <i class="icon anm anm-angle-down-l"></i></a>
-                                <div class="megamenu style1">
+                                <div class="megamenu style1" *ngIf="categorieCaps?._id">
                                     <ul class="row grid--uniform mmWrapper">
                                         <li class="lvl-1 col-md-3 col-lg-3 w-22">
                                             <a href="#;" onclick="return false;" class="site-nav lvl-1 menu-title">{{ 'header.categories_menu.caps' | translate }}</a>
@@ -573,7 +573,7 @@
                             title="Menu"
                             aria-label="Toggle mobile menu"
                             aria-expanded="false"
-                            *ngIf="ourProducts && ourProducts.length > 0">
+                           >
                         <svg width="24" height="24" role="img" aria-hidden="true"
                             class="hdr-icon icon anm anm-bars-r Icon_icon-content-1__kPDLF MenuAdaptive_menuIcon__AT3AM"
                             xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 24 24">
@@ -592,7 +592,7 @@
                 <div class="col-8 col-sm-9 col-md-6 align-self-center icons-col d-flex justify-content-end"
                     [ngClass]="{'col-lg-5': isDesktop}">
                     <!--Search-->
-                    <div class="search-parent iconset" [ngClass]="{'px-2': isMobile}" *ngIf="ourProducts && ourProducts.length > 0">
+                    <div class="search-parent iconset" [ngClass]="{'px-2': isMobile}">
                         <div class="site-search" title="Search">
                             <a href="#;" class="search-icon clr-none" data-bs-toggle="offcanvas"
                                 data-bs-target="#search-drawer">
@@ -702,7 +702,7 @@
                     <!--End Search-->
 
                     <!--Account-->
-                    <div class="account-parent iconset" [ngClass]="{'px-2': isMobile}" *ngIf="ourProducts && ourProducts.length > 0">
+                    <div class="account-parent iconset" [ngClass]="{'px-2': isMobile}">
                         <div class="account-link" title="{{ 'header.account.title' | translate }}">
                             <ng-container *ngIf="isMobile; else desktopLink">
                                 <a [routerLink]="currentUser && currentUser.email ? ['/', country, locale, 'account', 'my-account'] : ['/', country, locale, 'auth', 'login']"
@@ -814,7 +814,7 @@
                     <!--End Account-->
 
                     <!--Wishlist-->
-                    <div class="wishlist-link iconset" [ngClass]="{'px-2': isMobile}" title="{{ 'header.wishlist.title' | translate }}" *ngIf="ourProducts && ourProducts.length > 0">
+                    <div class="wishlist-link iconset" [ngClass]="{'px-2': isMobile}" title="{{ 'header.wishlist.title' | translate }}">
                         <a href="wishlist-style1.html" onclick="return false;"
                             [routerLink]="['/', this.country, this.locale, 'account', 'favorites']">
                             <!-- <i class="hdr-icon icon anm anm-heart-l"></i> -->
@@ -826,7 +826,7 @@
                                 </path>
                             </svg>
                             <span class="menubar-label text-uppercase fw-bold">{{ 'header.wishlist.title' | translate }}</span>
-                            <span class="wishlist-count" *ngIf="listWishlists.length > 0">{{ listWishlists.length
+                            <span class="wishlist-count" *ngFor="let count of listWishlists.length > 0 ? [listWishlists.length] : []">{{ listWishlists.length
                                 }}</span>
                         </a>
                         <!-- <span class="Icons_text__HOyk8">Favoritos</span> -->
@@ -834,14 +834,14 @@
                     <!--End Wishlist-->
 
                     <!--Minicart-->
-                    <div class="header-cart iconset" [ngClass]="{'px-2': isMobile}" title="{{ 'header.cart.title' | translate }}" *ngIf="ourProducts && ourProducts.length > 0">
+                    <div class="header-cart iconset" [ngClass]="{'px-2': isMobile}" title="{{ 'header.cart.title' | translate }}">
                         <ng-container *ngIf="isMobile; else desktopLinkMiniCart">
                             <a href="cart-style1.html" onclick="return false;"
                                 [routerLink]="currentUser ? ['/', country, locale, 'shop', 'cart'] : ['/', country, locale, 'auth', 'login']"
                                 class="header-cart btn-minicart clr-none">
                                 <i class="hdr-icon icon anm anm-cart-l"></i><span
                                     class="menubar-label">{{ 'header.cart.title' | translate }}</span><span class="cart-count"
-                                    *ngIf="listCarts.length > 0">{{ listCarts.length }}</span>
+                                    *ngFor="let count of listCarts.length > 0 ? [listCarts.length] : []">{{ listCarts.length }}</span>
                             </a>
                         </ng-container>
                         <ng-template #desktopLinkMiniCart>
@@ -849,7 +849,7 @@
                                 data-bs-target="#minicart-drawer">
                                 <i class="hdr-icon icon anm anm-cart-l"></i><span
                                     class="menubar-label text-uppercase fw-bold">{{ 'header.cart.title' | translate }}</span><span class="cart-count"
-                                    *ngIf="listCarts.length > 0">{{ listCarts.length }}</span>
+                                    *ngFor="let count of listCarts.length > 0 ? [listCarts.length] : []">{{ listCarts.length }}</span>
                             </a>
                         </ng-template>
                     </div>
