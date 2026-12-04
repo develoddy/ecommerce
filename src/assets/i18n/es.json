@@ -856,5 +856,21 @@
       "results_one": "{{count}} producto encontrado",
       "results_many": "{{count}} productos encontrados"
     }
+  },
+  "premiumWishlist": {
+    "eyebrow": "Tu colección personal",
+    "title": "Favoritos",
+    "subtitle": "Guarda lo que te inspira. Vuelve cuando quieras.",
+    "emptyTitle": "Tu colección empieza aquí.",
+    "emptyDescription": "Guarda las piezas que conectan contigo y encuéntralas siempre en este espacio.",
+    "explore": "Seguir explorando",
+    "item": "artículo guardado",
+    "items": "artículos guardados",
+    "viewProduct": "Ver producto",
+    "remove": "Eliminar de favoritos",
+    "loading": "Cargando favoritos...",
+    "loadError": "No hemos podido cargar tus favoritos.",
+    "operationError": "No hemos podido actualizar tus favoritos. Inténtalo de nuevo.",
+    "retry": "Volver a intentar"
   }
 }

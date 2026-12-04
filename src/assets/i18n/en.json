@@ -856,5 +856,21 @@
       "results_one": "{{count}} product found",
       "results_many": "{{count}} products found"
     }
+  },
+  "premiumWishlist": {
+    "eyebrow": "Your personal collection",
+    "title": "Favorites",
+    "subtitle": "Save what inspires you. Come back anytime.",
+    "emptyTitle": "Your collection starts here.",
+    "emptyDescription": "Save the pieces you connect with and find them here whenever you return.",
+    "explore": "Keep exploring",
+    "item": "saved item",
+    "items": "saved items",
+    "viewProduct": "View product",
+    "remove": "Remove from favorites",
+    "loading": "Loading favorites...",
+    "loadError": "We couldn't load your favorites.",
+    "operationError": "We couldn't update your favorites. Please try again.",
+    "retry": "Try again"
   }
 }

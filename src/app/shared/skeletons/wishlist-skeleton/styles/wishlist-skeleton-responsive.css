@@ -1,0 +1,28 @@
+@media (max-width: 991px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .skeleton-card:nth-child(n+4) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 10px;
+  }
+
+  .skeleton-heart {
+    top: 8px;
+    right: 8px;
+  }
+
+  .skeleton-title,
+  .skeleton-price {
+    height: 11px;
+  }
+}

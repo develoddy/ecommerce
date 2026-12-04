@@ -1,3 +1,4 @@
+import { WishlistManagerService } from '../../_services/product/wishlist-manager.service';
 
 import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation, OnDestroy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
@@ -16,7 +17,7 @@ import { AnalyticsService } from 'src/app/services/analytics.service';
 @Component({
   selector: 'app-product-grid',
   templateUrl: './product-grid.component.html',
-  styleUrls: [
+  styleUrls: [ './styles/wishlist.css',
     './styles/product-grid-base.scss',
     './styles/product-grid-editorial.scss',
     './styles/product-grid-controls.scss',
@@ -59,6 +60,7 @@ export class ProductGridComponent implements OnChanges, OnDestroy {
   categorie: any;
   
   constructor(
+    public wishlistManagerService: WishlistManagerService,
     private sanitizer: DomSanitizer,
     private cartService: CartService,
     private minicartService: MinicartService,

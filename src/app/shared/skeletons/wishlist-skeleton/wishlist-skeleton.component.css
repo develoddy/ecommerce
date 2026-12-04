@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.skeleton-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 66px;
+  padding: 24px 0;
+}
+
+.skeleton-count,
+.skeleton-explore {
+  height: 10px;
+  background: #cfccc8;
+  border-radius: 2px;
+}
+
+.skeleton-count {
+  width: 110px;
+}
+
+.skeleton-explore {
+  width: 90px;
+}
+
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px 16px;
+}
+
+.skeleton-card {
+  min-width: 0;
+}
+
+.skeleton-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 625 / 808;
+  background: #e4e2df;
+}
+
+.skeleton-heart {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #cfccc8;
+}
+
+.skeleton-details {
+  padding: 16px 2px 0;
+}
+
+.skeleton-title,
+.skeleton-price {
+  background: #cfccc8;
+  border-radius: 2px;
+}
+
+.skeleton-title {
+  width: 75%;
+  height: 13px;
+  margin-bottom: 16px;
+}
+
+.skeleton-price {
+  width: 30%;
+  height: 13px;
+  margin-bottom: 20px;
+}
+
+.skeleton-button {
+  height: 44px;
+  background: #e4e2df;
+}

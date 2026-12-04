@@ -1,3 +1,4 @@
+import { SkeletonsModule } from '../../shared/skeletons/skeletons.module';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -31,6 +32,7 @@ import { CheckoutModule } from './checkout/checkout.module';
     AccountComponent
   ],
   imports: [
+    SkeletonsModule,
     CommonModule,
     EcommerceAuthRoutingModule,
     SharedModule,

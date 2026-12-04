@@ -1,3 +1,4 @@
+import { WishlistManagerService } from '../../_services/product/wishlist-manager.service';
 
 import { Component, Input, OnChanges, SimpleChanges, ViewEncapsulation, OnDestroy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
@@ -15,7 +16,7 @@ import { AnalyticsService } from 'src/app/services/analytics.service';
 @Component({
   selector: 'app-mug-grid',
   templateUrl: './mug-grid.component.html',
-  styleUrls: ['./mug-grid.component.css'],
+  styleUrls: [ './styles/wishlist.css','./mug-grid.component.css'],
   encapsulation: ViewEncapsulation.None
 })
 export class MugGridComponent implements OnChanges, OnDestroy {
@@ -51,6 +52,7 @@ export class MugGridComponent implements OnChanges, OnDestroy {
   private subscriptions: Subscription = new Subscription();
   
   constructor(
+    public wishlistManagerService: WishlistManagerService,
     private sanitizer: DomSanitizer,
     private cartService: CartService,
     private minicartService: MinicartService,

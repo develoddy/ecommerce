@@ -1,3 +1,4 @@
+import { WishlistManagerService } from '../../../home/_services/product/wishlist-manager.service';
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
 import { PriceCalculationService } from 'src/app/modules/home/_services/product/price-calculation.service';
 import { CartApiService } from '../../_service/service_landing_product/cart-api.service';
@@ -47,34 +48,30 @@ export class ProductsListComponent implements OnInit, OnChanges {
   hoveredProduct: string | null = null; // Track which product is being hovered
   selectedSizes: { [productId: string]: string } = {};
 
-  // Favoritos temporales: no se guardan en backend.
-  favoriteIds = new Set<string>();
-
-  private getFavoriteId(product: any): string {
-    return String(product.uniqueId || product.id || product._id || product.slug || '');
-  }
-
   isFavorite(product: any): boolean {
-    const id = this.getFavoriteId(product);
-    return !!id && this.favoriteIds.has(id);
+    return this.wishlistManagerService.isFavoriteNow(
+      product?._id
+    );
   }
 
   toggleFavorite(product: any, event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
 
-    const id = this.getFavoriteId(product);
-    if (!id) return;
-
-    if (this.favoriteIds.has(id)) {
-      this.favoriteIds.delete(id);
-    } else {
-      this.favoriteIds.add(id);
-    }
+    this.subscriptions.add(
+      this.wishlistManagerService.addToWishlist(
+        product, null, this.locale, this.country
+      ).subscribe(result => {
+        if (!result.success) {
+          console.warn(result.message);
+        }
+      })
+    );
   }
  // Track selected size for each product
 
   constructor(
+    public wishlistManagerService: WishlistManagerService,
     private priceCalculationService: PriceCalculationService,
     private cartApiService: CartApiService,
     private cartOrchestratorService: CartOrchestratorService,

@@ -1,3 +1,4 @@
+import { WishlistSkeletonComponent } from './wishlist-skeleton/wishlist-skeleton.component';
 import { EditorialHeroSkeletonComponent } from './editorial-hero-skeleton/editorial-hero-skeleton.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,7 +18,8 @@ import { MinicartSkeletonComponent } from './minicart-skeleton/minicart-skeleton
     ProductGridSkeletonComponent,
     CartSkeletonComponent,
     MinicartSkeletonComponent,
-    EditorialHeroSkeletonComponent
+    EditorialHeroSkeletonComponent,
+    WishlistSkeletonComponent
   ],
   imports: [
     CommonModule
@@ -29,7 +31,8 @@ import { MinicartSkeletonComponent } from './minicart-skeleton/minicart-skeleton
     ProductDetailSkeletonComponent,
     ProductGridSkeletonComponent,
     MinicartSkeletonComponent,
-    EditorialHeroSkeletonComponent
+    EditorialHeroSkeletonComponent,
+    WishlistSkeletonComponent
   ]
 })
 export class SkeletonsModule { }

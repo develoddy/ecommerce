@@ -1,3 +1,4 @@
+import { WishlistManagerService } from 'src/app/modules/home/_services/product/wishlist-manager.service';
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild, OnDestroy, EventEmitter, Output, ChangeDetectorRef, Renderer2, HostListener } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -125,6 +126,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     public authService: AuthService,
     private activatedRoute: ActivatedRoute,
     private wishlistService: WishlistService,
+    private wishlistManagerService: WishlistManagerService,
     private ecommerceGuestService: EcommerceGuestService,
     private minicartService: MinicartService,
     private subscriptionService: SubscriptionService,
@@ -486,6 +488,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
           this.totalWishlist = 0;
         }
         
+        this.storeListWishlists();
+
         // Forzar detección de cambios en UI
         this.cd.detectChanges();
       })
@@ -494,7 +498,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private processUserStatus(): void {
     this.storeListCarts();
-    this.storeListWishlists();
     // ⚠️ REMOVIDO: La migración guest→usuario ahora se maneja en login.component.ts
     // La sincronización aquí causaba el error: "sin un usuario autenticado"
   }
@@ -793,28 +796,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   
   private storeListWishlists(): void {
-    if (this.currentUser && !this.currentUser.email) { // Es un invitado
-      this.listWishlistsLocalStorage();
-    } else if (this.currentUser && this.currentUser.email) { // Autenticado
-      this.listWishlistsDatabase();
-    } else {
-      console.warn("Error: Estado de usuario no definido");
-    }
-  }
-  
-  private listWishlistsDatabase(): void {
-    if(this.currentUser && !this.currentUser.email) { //if (!this.currentUser || !this.currentUser._id) {
-      console.error("Error: Intentando acceder a la base de datos sin un usuario autenticado.");
-      return;
-    }
-  
-    this.wishlistService.listWishlists(this.currentUser._id).subscribe((resp: any) => {
-      resp.wishlists.forEach((wishlist: any) => this.wishlistService.changeWishlist(wishlist));
-    });
-  }
-  
-  private listWishlistsLocalStorage(): void {
-    // Implementar la lógica para obtener los favoritos del local storage
+    this.subscriptions.add(
+      this.wishlistManagerService.hydrateWishlist().subscribe(result => {
+        if (!result.success && result.error !== 'OPERATION_PENDING') {
+          console.warn(result.message);
+        }
+      })
+    );
   }
 
   navigateToProduct(slug: string, discountId?: string) {

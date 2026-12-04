@@ -1,0 +1,45 @@
+@media (max-width: 991px) {
+  .ld-favorites {
+    padding: 36px 24px 56px;
+  }
+
+  .ld-favorites-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .ld-favorites {
+    padding: 28px 16px 48px;
+  }
+
+  .ld-favorites-heading {
+    padding-bottom: 24px;
+  }
+
+  .ld-favorites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 10px;
+  }
+
+  .ld-favorites-heart {
+    top: 8px;
+    right: 8px;
+  }
+
+  .ld-favorites-details h2 {
+    font-size: 12px;
+  }
+
+  .ld-favorites-toolbar {
+    font-size: 11px;
+  }
+
+  .ld-favorites-state {
+    min-height: 300px;
+  }
+
+  .ld-favorites-state h2 {
+    font-size: 18px;
+  }
+}

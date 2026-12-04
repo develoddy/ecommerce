@@ -64,9 +64,34 @@
     padding: 0 !important;
   }
 
-  /* Hide only favorites on mobile, keep account visible */
+  /* Public favorites access on mobile */
   .header .wishlist-link {
-    display: none !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .header .wishlist-link > a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header .wishlist-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font-size: 10px;
+    line-height: 16px;
+    background: #dc3545;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* Show search, account and cart */
@@ -571,3 +596,15 @@
   }
 }
 /* END LUJANDEV — TABLET HEADER SSENSE V3.2 */
+
+
+/* LUJANDEV - Compact mobile header actions */
+@media (max-width: 480px) {
+  .header .icons-col .iconset {
+    padding: 6px !important;
+  }
+
+  .header .logo .logoImg img {
+    max-width: 120px;
+  }
+}
